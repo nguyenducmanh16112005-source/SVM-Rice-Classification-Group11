@@ -1,6 +1,6 @@
 # Thẻ mô hình — SVM Polynomial OvO (D.4)
 
-- Định danh: họ mô hình SMO NumPy + OvO, 10 bộ nhị phân; StandardScaler khớp trên train; 31 đặc trưng thủ công, năm nhãn. Chưa có mô hình cuối fit toàn bộ dữ liệu hoặc hiệu chuẩn xác suất trên gạo.
+- Định danh: học mô hình SMO NumPy + OvO, 10 bộ nhị phân; StandardScaler khớp trên train; 31 đặc trưng thủ công, năm nhãn. Chưa có mô hình cuối fit toàn bộ dữ liệu hoặc hiệu chuẩn xác suất trên gạo.
 - Mục đích: nghiên cứu, sàng lọc sơ bộ với ảnh đã chuẩn hóa và năm lớp đã biết. Không xác minh giống pháp lý, không áp dụng cho gạo ngoài lớp, không có cơ chế từ chối đã kiểm chứng.
 - Dữ liệu đánh giá: 8.522 vùng hạt, 89 ảnh, ba phiên, hai nguồn thiết bị. Nested CV theo phiên, tối ưu siêu tham số ở vòng trong. Không sử dụng test để chọn tham số.
 - Accuracy trung bình 61,05% ± 17,86%; F1-macro 58,01% ± 20,75% (ba fold ngoài). Chọn họ mô hình để phân tích dựa trên kết quả D.4 chỉ mang tính khám phá, không phải đánh giá độc lập của quy trình chọn họ mô hình.
