@@ -49,4 +49,23 @@ Kết quả lưu sẵn là bản tham chiếu từ các lần thực nghiệm tr
 - [Model Card](docs/Model_Card.md)
 - [Khai báo AI và phân công](docs/AI_Disclosure.md)
 
-Báo cáo chính thức đang được nhóm rà soát và chưa đưa vào kho. Dữ liệu ảnh gốc nộp riêng hoặc chia sẻ Drive theo quyền được nhóm xác nhận; không có giấy phép công bố công khai. Kho để Private trong giai đoạn hoàn thiện.
+## Bộ dữ liệu ảnh gốc
+
+Bộ dữ liệu được lưu trữ trên Google Drive:
+
+[Download Dataset_Gao_Nhom11](https://drive.google.com/drive/folders/1WeOMEA50YjbC5U664Cpjxi6EaPbN8glY?usp=sharing)
+
+Thông tin bộ dữ liệu:
+- 90 ảnh thu thập từ 5 giống gạo.
+- 45 ảnh từ Redmi Note 12 Turbo (M1).
+- 45 ảnh từ Samsung Galaxy A26 (M2).
+- 3 phiên chụp: sáng, chiều và tối.
+- 5 ảnh bao bì minh chứng nhãn thương mại.
+- 89 ảnh được giữ lại sau bước kiểm tra trùng lặp.
+- 8.522 mẫu hạt sau phân đoạn, mỗi mẫu gồm 31 đặc trưng.
+
+Dữ liệu phục vụ mục đích học tập và nghiên cứu.
+Người sử dụng cần được nhóm cấp quyền truy cập.
+
+Sau khi tải dữ liệu, thực hiện theo hướng dẫn tái lập
+và cấu hình đường dẫn trong các notebook.
