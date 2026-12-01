@@ -1,0 +1,1752 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[a4paper,top=2.35cm,bottom=2.25cm,left=2.8cm,right=2.2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Serif}
+\setsansfont{Noto Sans}
+\setmonofont{DejaVu Sans Mono}
+\usepackage{amsmath,amssymb,booktabs,longtable,array,calc,graphicx,xcolor,hyperref,fancyhdr,setspace,enumitem,tikz}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue!60!black,pdftitle={Máy vector hỗ trợ và phương pháp hàm nhân},pdfauthor={Nhóm 11}}
+\setcounter{secnumdepth}{-1}
+\setcounter{tocdepth}{3}
+\renewcommand{\contentsname}{Mục lục}
+\setstretch{1.12}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\headheight}{16pt}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{3pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\setlist{nosep,leftmargin=*}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Học máy cơ bản — Đề tài 4}\rhead{\small SVM và hàm nhân}\cfoot{\thepage}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+\draw[line width=1.5pt] ([xshift=8mm,yshift=-8mm]current page.north west) rectangle ([xshift=-8mm,yshift=8mm]current page.south east);
+\draw[line width=.5pt] ([xshift=10mm,yshift=-10mm]current page.north west) rectangle ([xshift=-10mm,yshift=10mm]current page.south east);
+\end{tikzpicture}
+\centering
+{\large\bfseries TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI\\ KHOA CÔNG NGHỆ THÔNG TIN\par}
+\vspace{.8cm}
+\includegraphics[width=4.8cm]{figures/image1.jpeg}\par
+\vspace{.55cm}
+{\Large\bfseries BÁO CÁO BÀI TẬP LỚN\\[4pt] MÔN HỌC MÁY CƠ BẢN\par}
+\vspace{.65cm}
+{\large\bfseries MÁY VECTOR HỖ TRỢ VÀ PHƯƠNG PHÁP HÀM NHÂN\par}
+\vspace{.45cm}
+{\large\bfseries Phân loại giống gạo Việt Nam từ ảnh hạt\par}
+\vspace{1.0cm}
+\begin{flushleft}
+Giảng viên hướng dẫn: TS. Phạm Văn Khánh\\[7pt]
+Nhóm 11\\[7pt]
+Sinh viên thực hiện 1: ĐINH TRƯỜNG SƠN - 232631047\\[7pt]
+Sinh viên thực hiện 2: NGUYỄN ĐỨC MẠNH - 232631030\\[7pt]
+Sinh viên thực hiện 3: TRẦN HỮU NHẬT - 232631039\\[7pt]
+Lớp: CNTTVA1\\[7pt]
+Khoá: K64
+\end{flushleft}
+\vfill
+Tp. Hà Nội, năm 2026
+\end{titlepage}
+\setcounter{page}{2}
+\section{Tóm tắt}\label{tuxf3m-tux1eaft}
+
+Báo cáo nghiên cứu máy vector hỗ trợ (Support Vector Machine --- SVM),
+từ mô hình lề cực đại và bài toán đối ngẫu đến các phương pháp hàm nhân.
+Thuật toán tối ưu tối thiểu tuần tự (SMO) được cài đặt bằng NumPy, hỗ
+trợ hàm nhân tuyến tính, đa thức và Gaussian RBF. Nhóm cũng triển khai
+hạ tọa độ đối ngẫu, hồi quy Ridge hàm nhân, phân loại đa lớp và hiệu
+chuẩn Platt. Trong 15 phép đối chiếu trên dữ liệu thử nghiệm, SMO và
+LIBSVM cho tập vector hỗ trợ và dự đoán trùng khớp, trong phạm vi dung
+sai số học đã đặt.
+
+Ứng dụng thực tiễn sử dụng 90 ảnh thu thập từ năm loại gạo, ba phiên và
+hai thiết bị. Một ảnh trùng một phần được loại, 89 ảnh còn lại cho 8.522
+vùng hạt được thuật toán xác định là hạt nguyên. Mỗi hạt được biểu diễn
+bởi 31 đặc trưng hình thái, màu sắc và kết cấu. Đánh giá theo phiên chụp
+bằng kiểm định chéo lồng nhau cho SVM đa thức đạt Accuracy
+\(61{,}05\% \pm 17{,}86\%\) và F1-macro \(58{,}01\% \pm 20{,}75\%\) (trung bình
+và độ lệch chuẩn mẫu của ba phiên). Độ bền khi chuyển thiết bị còn hạn
+chế; dữ liệu ảnh đã nén, ảnh đã cắt và điều kiện thu nhận không đồng
+nhất có thể ảnh hưởng đến kết quả. Không coi hệ thống là phương pháp xác
+nhận giống gạo tuyệt đối.
+
+\textbf{Từ khóa:} SVM; SMO; KKT; hàm nhân; Otsu; watershed; GLCM; kiểm
+định chéo lồng nhau; dịch chuyển miền.
+
+Quy ước báo cáo. Số liệu thực nghiệm lấy từ các CSV đi kèm; các kết quả
+trên dữ liệu mô phỏng ở C.4--C.5 được tách rõ khỏi thực nghiệm gạo. Thời
+gian đo phụ thuộc CPU và thư viện. Các giới hạn của quy trình thu thập
+được trình bày tại D.1 và Datasheet.
+
+\clearpage
+\tableofcontents
+\clearpage
+\section{1. Giới thiệu}\label{giux1edbi-thiux1ec7u}
+
+\subsection{1.1. Bài toán và phạm
+vi}\label{buxe0i-touxe1n-vuxe0-phux1ea1m-vi}
+
+Đề tài 4 của danh mục bài tập lớn {[}1{]} yêu cầu kết hợp phát triển
+phương pháp, chứng minh lý thuyết, bài tập và ứng dụng. SVM đặc biệt phù
+hợp để khảo sát dữ liệu có số đặc trưng thiết kế thủ công không quá lớn.
+Thay vì sử dụng mạng sâu, báo cáo xây dựng một quy trình có thể giải
+thích theo các đại lượng hình học và kết cấu trên ảnh.
+
+Bài toán thực nghiệm được định nghĩa là phân loại có giám sát, đầu vào
+là một hạt đã tách khỏi ảnh, đầu ra là một trong năm nhãn BACTHOM,
+DAITHOM8, JAPONICA, KHANGDAN, SENGCU. Nhãn được kế thừa từ thư mục giống
+gạo khi thu thập; chưa có xác nhận bằng kiểm nghiệm độc lập. Do đó, đánh
+giá đo khả năng nhận diện các nhãn thu thập chứ không chứng minh được
+nguồn gốc sinh học của hạt.
+
+\subsection{1.2. Mục tiêu và thiết kế nghiên
+cứu}\label{mux1ee5c-tiuxeau-vuxe0-thiux1ebft-kux1ebf-nghiuxean-cux1ee9u}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Dẫn xuất và cài đặt tối ưu SVM, kiểm tra hội tụ bằng KKT và đối chiếu
+  với thư viện chuẩn.
+\item
+  Chứng minh các mệnh đề về lề, đối ngẫu, hàm hinge, RKHS và cận sai số
+  bỏ-một.
+\item
+  Kiểm chứng các tính chất bằng bài tập có nghiệm tay và thí nghiệm có
+  kiểm soát.
+\item
+  Xây dựng quy trình ảnh đến đặc trưng, huấn luyện và đánh giá trên
+  phiên chụp chưa xuất hiện trong tập train.
+\end{enumerate}
+
+\subsection{1.3. Nguyên tắc đánh
+giá}\label{nguyuxean-tux1eafc-ux111uxe1nh-giuxe1}
+
+Mỗi hạt thuộc một ảnh, một thiết bị và một phiên. Các mẫu cùng ảnh có
+thể tương quan mạnh, vì thế chia ngẫu nhiên theo từng hạt có thể làm sai
+lệch ước lượng tổng quát hóa. Quy trình sử dụng phiên làm nhóm ở cả vòng
+ngoài và vòng trong, bộ chuẩn hóa chỉ học từ tập train. Những phép thử
+bổ sung ở D.5 không được dùng để chọn lại siêu tham số dựa trên dữ liệu
+test.
+
+\clearpage
+\section{2. Phần A --- Phát triển phương pháp và cài
+đặt}\label{phux1ea7n-a-phuxe1t-triux1ec3n-phux1b0ux1a1ng-phuxe1p-vuxe0-cuxe0i-ux111ux1eb7t}
+
+\subsection{2.1 A.1. Mô hình SVM lề mềm và bài toán đối
+ngẫu}\label{a.1.-muxf4-huxecnh-svm-lux1ec1-mux1ec1m-vuxe0-buxe0i-touxe1n-ux111ux1ed1i-ngux1eabu}
+
+Cho tập huấn luyện \(\left( x_{i},y_{i} \right)\),
+\(y_{i} \in \{ - 1,1\}\), ánh xạ \(\phi\) và \(C > 0\). SVM lề mềm {[}2,
+3{]} giải
+
+\[\min_{w,b,\xi}\frac{1}{2}{\| w\|}^{2} + C\sum_{i}^{}\xi_{i},\quad\quad y_{i}\left( \langle w,\phi\left( x_{i} \right)\rangle + b \right) \geq 1 - \xi_{i},\quad\xi_{i} \geq 0.\quad\quad\text{(1)}\]
+
+Đặt
+\(K_{ij} = k\left( x_{i},x_{j} \right) = \langle\phi\left( x_{i} \right),\phi\left( x_{j} \right)\rangle\)
+và \(Q_{ij} = y_{i}y_{j}K_{ij}\). Bài toán đối ngẫu được dẫn xuất chi
+tiết tại B.2:
+
+\[\max_{0 \leq \alpha \leq C,\ y^{\top}\alpha = 0}W(\alpha) = \mathbf{1}^{\top}\alpha - \frac{1}{2}\alpha^{\top}Q\alpha.\quad\quad\text{(2)}\]
+
+Hàm quyết định
+\(f(x) = \sum_{i}^{}\alpha_{i}y_{i}k\left( x_{i},x \right) + b\). Các
+mẫu có \(\alpha_{i} > 0\) được gọi là vector hỗ trợ. Chỉ cần lưu các
+vector này để dự đoán.
+
+\subsubsection{2.1.1. Các hàm nhân sử
+dụng}\label{cuxe1c-huxe0m-nhuxe2n-sux1eed-dux1ee5ng}
+
+\[\begin{array}{r}
+k_{lin}(x,z) = x^{\top}z, \\
+k_{poly}(x,z) = \left( \gamma x^{\top}z + c_{0} \right)^{d}, \\
+k_{RBF}(x,z) = exp\left( - \gamma{\| x - z\|}^{2} \right).
+\end{array}\]
+
+Trong code, \(\gamma > 0\), bậc đa thức là số nguyên dương và
+\(c_{0} = 1\). Khoảng cách bình phương cho RBF được tính từ tích vô
+hướng và chặn dưới bởi 0 để loại giá trị âm rất nhỏ do sai số dấu phẩy
+động. Ma trận Gram được xây dựng bằng NumPy.
+
+Tham số \(C\) điều tiết sự đánh đổi giữa độ lớn của \(w\) và mất mát
+hinge trên tập huấn luyện. Với RBF, \(\gamma\) điều khiển phạm vi ảnh
+hưởng của từng mẫu. Việc chuẩn hóa đặc trưng là quan trọng vì thay đổi
+đơn vị đo sẽ tác động lên cả tích vô hướng và khoảng cách Euclid.
+
+\clearpage
+\subsection{2.2 A.1. Thuật toán SMO và tiêu chuẩn
+dừng}\label{a.1.-thuux1eadt-touxe1n-smo-vuxe0-tiuxeau-chuux1ea9n-dux1eebng}
+
+Khởi tạo \(\alpha = 0\),
+\(F_{i} = y_{i} - \sum_{j}^{}\alpha_{j}y_{j}K_{ji}\). Với một cặp
+\((i,j)\), đặt \(\alpha_{i}' = \alpha_{i} + y_{i}t\),
+\(\alpha_{j}' = \alpha_{j} - y_{j}t\). Ràng buộc \(y^{\top}\alpha = 0\)
+được giữ nguyên. Xét hai tập khả thi:
+
+\[\begin{array}{r}
+I_{up} = \{ i:y_{i} = 1,\alpha_{i} < C\} \cup \{ i:y_{i} = - 1,\alpha_{i} > 0\}, \\
+I_{low} = \{ j:y_{j} = 1,\alpha_{j} > 0\} \cup \{ j:y_{j} = - 1,\alpha_{j} < C\}.
+\end{array}\]
+
+Chọn \(i = arg\max_{I_{up}}F_{i}\), \(j = arg\min_{I_{low}}F_{j}\). Đặt
+\(g = F_{i} - F_{j}\) và \(\eta = K_{ii} + K_{jj} - 2K_{ij} \geq 0\).
+Trên hướng cập nhật, độ tăng đối ngẫu là \(gt - \eta t^{2}/2\). Giới hạn
+bước \(t_{\max}\) là giá trị nhỏ nhất của hai khoảng còn lại đến biên
+hộp theo hướng tương ứng. Khi \(\eta > 0\), nghiệm một chiều là
+\(t = min\left( t_{\max},g/\eta \right)\); khi \(\eta\) gần 0 chọn biên
+\(t_{\max}\) nếu \(g > 0\). Sau đó cập nhật
+\(F \leftarrow F - t\left( K_{:i} - K_{:j} \right)\).
+
+\textbf{Giả mã:}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Tính Gram, khởi tạo \(\alpha,F\).
+\item
+  Chọn cặp vi phạm lớn nhất như trên. Nếu \(g \leq \varepsilon\), dừng.
+\item
+  Tính bước khả thi, cập nhật hai biến và toàn bộ \(F\).
+\item
+  Lặp đến hội tụ hoặc giới hạn số bước. Tính lại \(F\) từ nghiệm cuối để
+  kiểm tra sai số tích lũy.
+\item
+  Lấy \(b\) là trung bình \(F_{i}\) trên tập \(0 < \alpha_{i} < C\); nếu
+  không có điểm tự do, dùng trung điểm hai cận KKT.
+\end{enumerate}
+
+Code lưu \texttt{kkt\_gap\_}, \texttt{equality\_error\_},
+\texttt{dual\_objective\_} và trạng thái hội tụ. A.4 dùng dung sai
+\(10^{- 6}\); D.4 dùng \(10^{- 3}\) để cân bằng chi phí với dữ liệu lớn.
+Lưu Gram cần \(O\left( n^{2} \right)\) bộ nhớ; mỗi cập nhật \(F\) cần
+\(O(n)\) phép tính sau khi có Gram. Không suy ra độ phức tạp thời gian
+tổng thể chỉ từ một vòng lặp vì số vòng phụ thuộc dữ liệu.
+
+\clearpage
+\subsection{2.3 A.2. Hạ tọa độ đối ngẫu và hồi quy Ridge hàm
+nhân}\label{a.2.-hux1ea1-tux1ecda-ux111ux1ed9-ux111ux1ed1i-ngux1eabu-vuxe0-hux1ed3i-quy-ridge-huxe0m-nhuxe2n}
+
+\subsubsection{2.3.1. Hạ tọa độ tuyến
+tính}\label{hux1ea1-tux1ecda-ux111ux1ed9-tuyux1ebfn-tuxednh}
+
+Để cập nhật từng tọa độ độc lập, code dùng SVM không hệ số chặn hoặc
+thêm một cột hằng 1 vào ma trận thiết kế \(Z\) để chính quy hóa cả hệ số
+chặn. Đây là bài toán khác với SVM có \(b\) tự do. Với
+\(w = \sum_{i}^{}\alpha_{i}y_{i}z_{i}\), đạo hàm của đối ngẫu đổi dấu là
+\(g_{i} = y_{i}z_{i}^{\top}w - 1\), độ cong
+\(q_{i} = {\| z_{i}\|}^{2}\). Cập nhật:
+
+\[\begin{array}{r}
+\alpha_{i}' = clip\left( \alpha_{i} - g_{i}/q_{i},0,C \right), \\
+w' = w + \left( \alpha_{i}' - \alpha_{i} \right)y_{i}z_{i}.
+\end{array}\]
+
+Nếu \(q_{i} = 0\), đặt \(\alpha_{i}' = C\). Duyệt tọa độ theo hoán vị
+ngẫu nhiên có seed. Gradient chiếu là \(\min\left( g_{i},0 \right)\) tại
+biên 0, \(\max\left( g_{i},0 \right)\) tại biên \(C\) và \(g_{i}\) trong
+miền trong. Dừng nếu trị tuyệt đối lớn nhất của gradient chiếu không
+vượt dung sai.
+
+Bộ học này cần lưu \(w\) và \(\alpha\), không cần Gram đầy đủ. Đối chiếu
+với LinearSVC có hinge và cấu hình hệ số chặn tương ứng, thay vì dùng
+SVC có hệ số chặn tự do. Năm lần kiểm chứng A.2 đã đạt theo notebook.
+
+\subsubsection{2.3.2. Kernel Ridge
+Regression}\label{kernel-ridge-regression}
+
+Xét hàm mục tiêu
+
+\[\min_{f \in \mathcal{H}_{k}}\sum_{i}^{}\left( y_{i} - f\left( x_{i} \right) \right)^{2} + \lambda{\| f\|}_{\mathcal{H}_{k}}^{2},\quad\quad\lambda > 0.\]
+
+Theo định lý biểu diễn,
+\(f(x) = \sum_{i}^{}c_{i}k\left( x_{i},x \right)\). Hàm mục tiêu theo
+\(c\) bằng \({\| y - Kc\|}^{2} + \lambda c^{\top}Kc\). Một nghiệm thỏa
+điều kiện dừng là
+
+\[(K + \lambda I)c = y.\]
+
+Do \(K\) nửa xác định dương, \(K + \lambda I\) xác định dương và khả
+nghịch. Code dùng \texttt{numpy.linalg.solve}, tránh tính nghịch đảo ma
+trận tường minh. Đối với \(K\) suy biến, nghiệm biểu diễn hệ số có thể
+không duy nhất trong bài toán gốc nhưng công thức trên vẫn cho nghiệm
+hàm tối ưu. Notebook đối chiếu dự đoán với KernelRidge của scikit-learn.
+
+\clearpage
+\subsection{2.4 A.3. Mở rộng đa lớp và hiệu chuẩn xác
+suất}\label{a.3.-mux1edf-rux1ed9ng-ux111a-lux1edbp-vuxe0-hiux1ec7u-chuux1ea9n-xuxe1c-suux1ea5t}
+
+\subsubsection{2.4.1. One-vs-One và
+One-vs-Rest}\label{one-vs-one-vuxe0-one-vs-rest}
+
+Với \(L\) lớp, OvO huấn luyện \(L(L - 1)/2\) mô hình nhị phân; OvR huấn
+luyện \(L\) mô hình phân biệt từng lớp với phần còn lại. Với năm giống
+gạo, OvO dùng 10 bộ SMO. Mỗi cặp bỏ một phiếu cho lớp thắng. Code phá
+hòa bằng tổng biên có chặn: nếu \(v_{c}\) là phiếu của lớp \(c\),
+\(m_{c}\) là tổng biên có dấu, điểm là
+\(v_{c} + m_{c}/\left\lbrack 3\left( {\mid m_{c} \mid} + 1 \right) \right\rbrack\).
+Số hạng phụ không thể đảo thứ tự hai lớp chênh nhau ít nhất một phiếu.
+OvR chọn lớp có điểm quyết định lớn nhất.
+
+\subsubsection{2.4.2. Platt scaling}\label{platt-scaling}
+
+Điểm số \(s = f(x)\) không mặc nhiên là xác suất. Để hiệu chuẩn nhị
+phân, mô hình sigmoid \(p(s) = \sigma(As + B)\) được khớp trên tập hiệu
+chuẩn tách khỏi huấn luyện {[}4{]}. Với \(n_{+},n_{-}\) là số mẫu
+dương, âm của tập hiệu chuẩn, đích mềm là
+\(\left( n_{+} + 1 \right)/\left( n_{+} + 2 \right)\) cho lớp dương và
+\(1/\left( n_{-} + 2 \right)\) cho lớp âm. Hàm mất mát dùng trong code:
+
+\[L(A,B) = \sum_{i}^{}\left\lbrack \log\left( 1 + e^{As_{i} + B} \right) - t_{i}\left( As_{i} + B \right) \right\rbrack + \frac{\epsilon}{2}\left( A^{2} + B^{2} \right).\]
+
+Đặt \(D = \left\lbrack s,\mathbf{1} \right\rbrack\),
+\(\theta = (A,B)^{\top}\). Gradient và Hessian lần lượt là
+
+\[D^{\top}(p - t) + \epsilon\theta,\quad\quad D^{\top}diag\left( p_{i}\left( 1 - p_{i} \right) \right)D + \epsilon I.\]
+
+Dùng Newton với tìm bước Armijo; tính log-sum-exp ổn định số. Trong OvR
+đa lớp, hiệu chuẩn từng điểm số và chuẩn hóa \(p_{c}/\sum_{j}^{}p_{j}\).
+Đây là cách tạo vector xác suất tổng bằng 1, không chứng minh hiệu chuẩn
+đa lớp hoàn hảo. Phần D dùng OvO và không dựa vào xác suất hiệu chuẩn để
+quyết định giống.
+
+Kiểm chứng A.3 dùng Iris và năm seed. Hai chiến lược đạt Accuracy trung
+bình \(94{,}67\% \pm 2{,}98\%\) theo kết quả đã thực hiện; log-loss Platt
+khoảng \(0,1944 \pm 0,0352\). Các assertion kiểm tra xác suất hữu hạn và
+tổng từng hàng bằng 1; chúng không thay thế kiểm định hiệu chuẩn trên dữ
+liệu gạo.
+
+\clearpage
+\subsection{2.5 A.4. Đối chiếu với thư viện
+chuẩn}\label{a.4.-ux111ux1ed1i-chiux1ebfu-vux1edbi-thux1b0-viux1ec7n-chuux1ea9n}
+
+Thí nghiệm đối chiếu dùng LIBSVM thông qua \texttt{sklearn.svm.SVC}, giữ
+cùng hàm nhân và tham số. Các chỉ số: giá trị đối ngẫu, tập chỉ số
+vector hỗ trợ, tỷ lệ dự đoán trùng khớp, độ vi phạm KKT và sai số ràng
+buộc đẳng thức. Với các nghiệm đối ngẫu không duy nhất, sai khác tập
+vector hỗ trợ không nhất thiết là lỗi; vì vậy cần xem đồng thời hàm mục
+tiêu và dự đoán.
+
+\begin{center}\small\itshape Bảng 1. Kiểm chứng SMO trên 5 seed cho mỗi hàm nhân (A.4).\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1800}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3134}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2733}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Hàm nhân}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Sai lệch đối ngẫu tối đa}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{KKT gap tối đa}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Đồng thuận}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Linear & \(2.3395 \times 10^{- 12}\) & \(9.6482 \times 10^{- 7}\) &
+100\% \\
+Polynomial & \(2.9084 \times 10^{- 11}\) & \(9.7394 \times 10^{- 7}\) &
+100\% \\
+RBF & \(8.1499 \times 10^{- 12}\) & \(9.8493 \times 10^{- 7}\) &
+100\% \\
+\end{longtable}
+
+Cả 15 phép thử hội tụ; tập vector hỗ trợ trùng nhau ở 15/15 phép thử.
+Nguồn: \texttt{A4\_doi\_chieu\_LIBSVM.csv}. Các kết quả cho phép dùng
+module tự cài đặt vào bài toán tiếp theo, nhưng không chứng minh mọi
+trường hợp đều hội tụ trong giới hạn số bước đã chọn.
+
+\subsubsection{2.5.1. Tổ chức mã
+nguồn}\label{tux1ed5-chux1ee9c-muxe3-nguux1ed3n}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2401}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7599}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Thành phần}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Chức năng}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{kernel} & Tạo ma trận nhân cho cặp tập mẫu. \\
+\texttt{SMO} & SVM nhị phân với hệ số chặn tự do. \\
+\texttt{LinearDualCD} & Hạ tọa độ với hệ số chặn chính quy hóa hoặc
+không chặn. \\
+\texttt{KernelRidge} & Giải hệ tuyến tính chính quy hóa. \\
+\texttt{PlattScaling} & Hiệu chuẩn điểm số sigmoid. \\
+\texttt{MultiSVM} & OvO, OvR, dự đoán đa lớp. \\
+\end{longtable}
+
+Notebook Phần A chứa cả mã nguồn và thí nghiệm. Các notebook C, D.4, D.5
+nhúng module để chạy độc lập trên Colab; khi sửa module cần đồng bộ các
+bản nhúng. Không sử dụng \texttt{SVC.fit} để thay thế SMO trong thực
+nghiệm D.4.
+
+\clearpage
+\section{3. Phần B --- Chứng minh lý
+thuyết}\label{phux1ea7n-b-chux1ee9ng-minh-luxfd-thuyux1ebft}
+
+\subsection{3.1 B.1. Khoảng cách đến siêu phẳng và lề cực
+đại}\label{b.1.-khoux1ea3ng-cuxe1ch-ux111ux1ebfn-siuxeau-phux1eb3ng-vuxe0-lux1ec1-cux1ef1c-ux111ux1ea1i}
+
+Xét \(H = \{ z:w^{\top}z + b = 0\}\) với \(w \neq 0\). Hình chiếu vuông
+góc của \(x\) lên \(H\) có dạng \(x_{0} = x - tw\). Điều kiện
+\(x_{0} \in H\) cho
+
+\[t = \frac{w^{\top}x + b}{{\| w\|}^{2}}.\]
+
+Vì \(x - x_{0}\) song song pháp tuyến, với mọi \(z \in H\) ta có
+\(\left( x - x_{0} \right)^{\top}\left( x_{0} - z \right) = 0\). Suy ra
+\({\| x - z\|}^{2} = {\| x - x_{0}\|}^{2} + {\| x_{0} - z\|}^{2} \geq {\| x - x_{0}\|}^{2}\),
+nên \(x_{0}\) đúng là điểm gần nhất. Do đó
+
+\[d(x,H) = \| x - x_{0}\| = \mid t \mid \| w\| = \frac{\mid w^{\top}x + b \mid}{\| w\|}.\]
+
+Giả sử tập dữ liệu hữu hạn, có hai lớp và khả tách tuyến tính nghiêm
+ngặt. Lề hình học có dấu là
+
+\[\rho(w,b) = \min_{i}\frac{y_{i}\left( w^{\top}x_{i} + b \right)}{\| w\|} > 0.\]
+
+Nhân \(w,b\) với cùng một số dương không đổi siêu phẳng hoặc lề. Đặt
+\(m = \min_{i}y_{i}\left( w^{\top}x_{i} + b \right) > 0\), thay \(w,b\)
+bằng \(w/m,b/m\). Khi đó
+\(\min_{i}y_{i}\left( w^{\top}x_{i} + b \right) = 1\) và
+\(\rho = 1/\| w\|\). Hai mặt biên \(w^{\top}x + b = \pm 1\) có khoảng
+cách \(2/\| w\|\). Vì vậy cực đại hóa lề tương đương
+
+\[\boxed{\min_{w,b}\frac{1}{2}{\| w\|}^{2}\quad\text{với }y_{i}\left( w^{\top}x_{i} + b \right) \geq 1.}\]
+
+Ngược lại, nếu mọi bất đẳng thức đều nghiêm ngặt tại nghiệm khả thi, có
+thể chia \(w,b\) cho \(m > 1\) để giảm mục tiêu, nên một nghiệm tối ưu
+phải có ít nhất một điểm chạm biên. Với hai lớp, tại nghiệm tối ưu cả
+hai biên được xác định bởi các điểm hỗ trợ. Độ rộng lề toàn phần khác
+với khoảng cách từ siêu phẳng đến biên: lần lượt là \(2/\| w\|\) và
+\(1/\| w\|\).
+
+\clearpage
+\subsection{3.2 B.2. Dẫn xuất bài toán đối
+ngẫu}\label{b.2.-dux1eabn-xuux1ea5t-buxe0i-touxe1n-ux111ux1ed1i-ngux1eabu}
+
+Cho \(C > 0\) và ánh xạ đặc trưng vào không gian Hilbert. Bài toán
+nguyên thủy được viết như (1). Với nhân tử
+\(\alpha_{i},\mu_{i} \geq 0\), Lagrangian là
+
+\[\begin{array}{r}
+\mathcal{L}(w,b,\xi,\alpha,\mu) = \frac{1}{2}{\| w\|}^{2} + C\sum_{i}^{}\xi_{i} \\
+\quad - \sum_{i}^{}\alpha_{i}\left\lbrack y_{i}\left( \langle w,\phi\left( x_{i} \right)\rangle + b \right) - 1 + \xi_{i} \right\rbrack - \sum_{i}^{}\mu_{i}\xi_{i}.
+\end{array}\]
+
+Lấy inf theo các biến nguyên thủy. Điều kiện dừng theo \(w,b,\xi\) lần
+lượt cho
+
+\[w = \sum_{i}^{}\alpha_{i}y_{i}\phi\left( x_{i} \right),\quad\sum_{i}^{}\alpha_{i}y_{i} = 0,\quad C - \alpha_{i} - \mu_{i} = 0.\]
+
+Nếu điều kiện tuyến tính theo \(b\) hoặc \(\xi\) không thỏa, inf của
+Lagrangian là \(- \infty\). Vì \(\mu_{i} \geq 0\), suy ra
+\(0 \leq \alpha_{i} \leq C\). Thay các biểu thức vào Lagrangian, các số
+hạng theo \(b,\xi\) triệt tiêu và
+
+\[\begin{array}{r}
+\inf_{w,b,\xi}\mathcal{L =}\sum_{i}^{}\alpha_{i} - \frac{1}{2}{\|\sum_{i}^{}\alpha_{i}y_{i}\phi\left( x_{i} \right)\|}^{2} \\
+\inf_{w,b,\xi}\mathcal{L =}\sum_{i}^{}\alpha_{i} - \frac{1}{2}\sum_{i,j}^{}\alpha_{i}\alpha_{j}y_{i}y_{j}k\left( x_{i},x_{j} \right).
+\end{array}\]
+
+Vậy bài toán đối ngẫu là
+
+\[\boxed{\max_{\alpha}W(\alpha)\quad\text{với }0 \leq \alpha_{i} \leq C,\quad y^{\top}\alpha = 0.}\]
+
+Ma trận \(Q = diag(y)Kdiag(y)\) nửa xác định dương, nên \(W\) lõm.
+Nguyên thủy là bài toán lồi với ràng buộc affine và có điểm khả thi
+nghiêm ngặt \(w = 0,b = 0,\xi_{i} = 2\). Điều kiện Slater bảo đảm đối
+ngẫu mạnh (có thể giới hạn \(w\) trong không gian sinh hữu hạn bởi các
+\(\phi\left( x_{i} \right)\)). Như vậy nghiệm KKT là điều kiện cần và đủ
+cho tối ưu. Công thức \(w\) suy ra hàm quyết định chỉ phụ thuộc các tích
+vô hướng, tạo cơ sở cho thủ thuật hàm nhân.
+
+\clearpage
+\subsubsection{3.2.1 B.2. Các điều kiện
+KKT}\label{b.2.-cuxe1c-ux111iux1ec1u-kiux1ec7n-kkt}
+
+Tại nghiệm tối ưu, ngoài tính khả thi nguyên thủy và đối ngẫu, các điều
+kiện bù trừ bổ sung là
+
+\[\alpha_{i}\left\lbrack y_{i}f\left( x_{i} \right) - 1 + \xi_{i} \right\rbrack = 0,\quad\quad\left( C - \alpha_{i} \right)\xi_{i} = 0.\]
+
+\textbf{Trường hợp 1:} \(\alpha_{i} = 0\). Do \(C > 0\), từ điều kiện
+thứ hai suy ra \(\xi_{i} = 0\). Tính khả thi nguyên thủy cho
+\(y_{i}f\left( x_{i} \right) \geq 1\).
+
+\textbf{Trường hợp 2:} \(0 < \alpha_{i} < C\). Điều kiện thứ hai cho
+\(\xi_{i} = 0\); điều kiện thứ nhất và \(\alpha_{i} > 0\) cho
+\(y_{i}f\left( x_{i} \right) = 1\).
+
+\textbf{Trường hợp 3:} \(\alpha_{i} = C\). Vì \(\alpha_{i} > 0\),
+\(y_{i}f\left( x_{i} \right) = 1 - \xi_{i} \leq 1\).
+
+\[\boxed{\begin{array}{r}
+\alpha_{i} = 0 \Rightarrow y_{i}f\left( x_{i} \right) \geq 1, \\
+0 < \alpha_{i} < C \Rightarrow y_{i}f\left( x_{i} \right) = 1, \\
+\alpha_{i} = C \Rightarrow y_{i}f\left( x_{i} \right) \leq 1.
+\end{array}}\]
+
+Lưu ý chiều suy ra: một điểm đúng trên biên có thể có \(\alpha_{i} = 0\)
+trong trường hợp suy biến; không được tự động đồng nhất mọi điểm hình
+học chạm biên với hệ số đối ngẫu dương.
+
+\subsubsection{3.2.2. Liên hệ với quy tắc chọn cặp
+SMO}\label{liuxean-hux1ec7-vux1edbi-quy-tux1eafc-chux1ecdn-cux1eb7p-smo}
+
+Đặt \(F_{i} = y_{i} - \sum_{j}^{}\alpha_{j}y_{j}K_{ji}\). Khi
+\(y_{i} = + 1\) và \(\alpha_{i} < C\), điều kiện KKT yêu cầu
+\(b \geq F_{i}\); tương tự khi \(y_{i} = - 1\) và \(\alpha_{i} > 0\).
+Hai trường hợp còn lại tạo cận trên \(b \leq F_{j}\). Vì vậy điều kiện
+tồn tại \(b\) phù hợp là
+
+\[\max_{i \in I_{up}}F_{i} \leq \min_{j \in I_{low}}F_{j}.\]
+
+Khoảng chênh dương lớn nhất chính là tiêu chí chọn cặp và dừng trong
+A.1. Trong tính toán số, dùng dung sai thay vì yêu cầu đẳng thức tuyệt
+đối. Nếu đạt giới hạn số vòng nhưng chưa thỏa dung sai, chương trình D.4
+phát sinh lỗi thay vì sử dụng kết quả chưa hội tụ.
+
+\clearpage
+\subsection{3.3 B.3. Tương đương với mất mát
+hinge}\label{b.3.-tux1b0ux1a1ng-ux111ux1b0ux1a1ng-vux1edbi-mux1ea5t-muxe1t-hinge}
+
+Từ các ràng buộc,
+\(\xi_{i} \geq max\left( 0,1 - y_{i}f\left( x_{i} \right) \right)\). Do
+\(C > 0\), với \(w,b\) cố định, giá trị tối ưu của \(\xi_{i}\) là cận
+dưới này. Bài toán nguyên thủy tương đương
+
+\[\min_{w,b}\frac{1}{2}{\| w\|}^{2} + C\sum_{i}^{}\left( 1 - y_{i}f\left( x_{i} \right) \right)_{+}.\]
+
+Nhân hàm mục tiêu với \(1/(Cn) > 0\) không đổi tập nghiệm tối ưu. Đặt
+\(\lambda = 1/(Cn)\), thu được
+
+\[\boxed{\min_{w,b}\frac{\lambda}{2}{\| w\|}^{2} + \frac{1}{n}\sum_{i}^{}\max\left( 0,1 - y_{i}f\left( x_{i} \right) \right).}\]
+
+Ngược lại, với \(\lambda > 0\) và \(C = 1/(\lambda n)\), nhân mục tiêu
+mới với \(Cn\) và chọn
+\(\xi_{i} = \left( 1 - y_{i}f\left( x_{i} \right) \right)_{+}\) khôi
+phục bài toán gốc. Vì vậy sự tương đương là hai chiều.
+
+Đặt \(z = yf(x)\), \(\mathcal{l}_{01}(z) = \mathbf{1}_{\{ z \leq 0\}}\)
+và \(\mathcal{l}_{H}(z) = max(0,1 - z)\). Nếu \(z \leq 0\),
+\(\mathcal{l}_{H}(z) = 1 - z \geq 1 = \mathcal{l}_{01}(z)\). Nếu
+\(z > 0\), \(\mathcal{l}_{H}(z) \geq 0 = \mathcal{l}_{01}(z)\). Do đó
+\(\mathcal{l}_{01} \leq \mathcal{l}_{H}\) trên toàn trục số. Hinge là
+cực đại của hai hàm affine, nên là hàm lồi: với
+\(0 \leq \theta \leq 1\),
+
+\[\max\left( 0,1 - \theta z_{1} - (1 - \theta)z_{2} \right) \leq \theta\mathcal{l}_{H}\left( z_{1} \right) + (1 - \theta)\mathcal{l}_{H}\left( z_{2} \right).\]
+
+\begin{center}\small\itshape Bảng 2. Minh họa mất mát theo biên có dấu.\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.4457}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1437}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1161}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1783}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1161}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+z
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+-1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+0
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+0.5
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+1
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Mất mát 0--1 & 1 & 1 & 0 & 0 \\
+Hinge & 2 & 1 & 0.5 & 0 \\
+\end{longtable}
+
+Với \(z = 0\) có thể dùng quy ước xử lý hòa khác trong dự đoán; cận trên
+vẫn đúng với quy ước nêu trên. Hinge phạt cả mẫu đúng nhưng nằm trong
+lề. Đây là lý do SVM không chỉ tối ưu số lỗi huấn luyện mà còn ưu tiên
+phân cách có biên lớn.
+
+\clearpage
+\subsection{3.4 B.4. Định lý biểu
+diễn}\label{b.4.-ux111ux1ecbnh-luxfd-biux1ec3u-diux1ec5n}
+
+Giả sử \(\mathcal{H}_{k}\) là RKHS và bài toán
+
+\[\min_{f \in \mathcal{H}_{k}}R\left( f\left( x_{1} \right),\ldots,f\left( x_{n} \right) \right) + \Omega\left( {\| f\|}_{\mathcal{H}_{k}} \right)\]
+
+có nghiệm, trong đó \(\Omega\) tăng nghiêm ngặt. Rủi ro thực nghiệm chỉ
+phụ thuộc các giá trị tại mẫu huấn luyện. Xét không gian con hữu hạn
+chiều \(S = span\{ k\left( x_{i}, \cdot \right):1 \leq i \leq n\}\).
+Không gian con hữu hạn chiều là đóng nên có phép chiếu trực giao, do đó
+mọi \(f\) phân rã duy nhất thành \(f = f_{\parallel} + f_{\bot}\) với
+\(f_{\parallel} \in S\), \(f_{\bot} \in S^{\bot}\).
+
+Theo tính chất tái sinh,
+
+\[\begin{array}{r}
+f\left( x_{i} \right) = \langle f,k\left( x_{i}, \cdot \right)\rangle_{\mathcal{H}_{k}} \\
+f\left( x_{i} \right) = \langle f_{\parallel},k\left( x_{i}, \cdot \right)\rangle_{\mathcal{H}_{k}} + 0 = f_{\parallel}\left( x_{i} \right).
+\end{array}\]
+
+Vì vậy thay \(f\) bằng \(f_{\parallel}\) không đổi rủi ro thực nghiệm.
+Mặt khác, trực giao cho
+
+\[{\| f\|}_{\mathcal{H}_{k}}^{2} = {\| f_{\parallel}\|}_{\mathcal{H}_{k}}^{2} + {\| f_{\bot}\|}_{\mathcal{H}_{k}}^{2}.\]
+
+Nếu \(f_{\bot} \neq 0\) thì \(\| f\| > \| f_{\parallel}\|\) và do
+\(\Omega\) tăng nghiêm ngặt,
+\(\Omega\left( {\| f\|} \right) > \Omega\left( {\| f_{\parallel}\|} \right)\).
+Vậy bỏ thành phần trực giao sẽ giảm nghiêm ngặt hàm mục tiêu, mâu thuẫn
+tính tối ưu. Suy ra mọi nghiệm tối ưu đều thuộc \(S\), tức
+
+\[\boxed{f^{\star}(x) = \sum_{i = 1}^{n}c_{i}k\left( x_{i},x \right).}\]
+
+Điều phải chứng minh {[}5{]}. Nếu \(\Omega\) chỉ không giảm, có thể kết
+luận tồn tại một nghiệm dạng biểu diễn khi bài toán có nghiệm, nhưng
+không nhất thiết mọi nghiệm đều có dạng đó. Định lý không tự bảo đảm tồn
+tại hoặc duy nhất nghiệm; các điều kiện này phụ thuộc hàm mất mát và
+chính quy hóa. Trong SVM, hệ số biểu diễn là
+\(c_{i} = \alpha_{i}y_{i}\), còn \(b\) là số hạng riêng không chính quy
+hóa. Trong Kernel Ridge, hệ số thu được bằng giải hệ Gram.
+
+\clearpage
+\subsection{3.5 B.5. Tính đóng của hàm nhân xác định
+dương}\label{b.5.-tuxednh-ux111uxf3ng-cux1ee7a-huxe0m-nhuxe2n-xuxe1c-ux111ux1ecbnh-dux1b0ux1a1ng}
+
+Dùng thuật ngữ xác định dương theo nghĩa nửa xác định dương: hàm đối
+xứng \(k\) sao cho mọi ma trận Gram hữu hạn \(K\) thỏa
+\(c^{\top}Kc \geq 0\) với mọi \(c \in \mathbb{R}^{n}\).
+
+\subsubsection{3.5.1. Tổng, tích và giới hạn theo
+điểm}\label{tux1ed5ng-tuxedch-vuxe0-giux1edbi-hux1ea1n-theo-ux111iux1ec3m}
+
+Nếu \(k_{1},k_{2}\) là các hàm nhân hợp lệ, Gram của tổng là
+\(K_{1} + K_{2}\). Với mọi \(c\),
+\(c^{\top}\left( K_{1} + K_{2} \right)c \geq 0\). Kết quả mở rộng cho tổ
+hợp tuyến tính có hệ số không âm.
+
+Gram của tích \(k_{1}k_{2}\) là \(K_{1} \circ K_{2}\), tích Hadamard.
+Theo định lý tích Schur, tích Hadamard của hai ma trận nửa xác định
+dương là nửa xác định dương. Có thể thấy trực tiếp: phân rã Gram
+\(K_{1} = AA^{\top}\), \(K_{2} = BB^{\top}\); nếu \(a_{i},b_{i}\) là các
+hàng,
+\(\left( K_{1} \circ K_{2} \right)_{ij} = \langle a_{i} \otimes b_{i},a_{j} \otimes b_{j}\rangle\).
+Vì đây là ma trận Gram của các vector tensor, dạng toàn phương không âm.
+
+Giả sử \(k_{m}\) hợp lệ và hội tụ theo điểm đến một hàm hữu hạn \(k\).
+Với tập hữu hạn bất kỳ, tính liên tục của tổng hữu hạn cho
+
+\[\sum_{i,j}^{}c_{i}c_{j}k\left( x_{i},x_{j} \right) = \lim_{m}\sum_{i,j}^{}c_{i}c_{j}k_{m}\left( x_{i},x_{j} \right) \geq 0.\]
+
+Tính đối xứng được bảo toàn qua giới hạn, nên \(k\) hợp lệ.
+
+\subsubsection{3.5.2. Hàm mũ}\label{huxe0m-mux169}
+
+Vì \(k^{m}\) là hàm nhân hợp lệ theo tính đóng đối với tích, và
+\(k^{0} = 1\) cũng hợp lệ, mọi tổng riêng \(\sum_{m = 0}^{M}k^{m}/m!\)
+là tổ hợp tuyến tính không âm của các hàm nhân. Chuỗi hội tụ tại từng
+cặp điểm đến \(\exp\left( k(x,z) \right)\). Áp dụng kết quả giới hạn
+theo điểm, hàm mũ của hàm nhân là hàm nhân hợp lệ.
+
+\subsubsection{3.5.3. Gaussian RBF}\label{gaussian-rbf}
+
+Với \(\gamma > 0\), khai triển khoảng cách:
+
+\[e^{- \gamma{\| x - z\|}^{2}} = e^{- \gamma{\| x\|}^{2}}e^{- \gamma{\| z\|}^{2}}e^{2\gamma x^{\top}z}.\]
+
+Đặt \(g(x) = e^{- \gamma{\| x\|}^{2}}\). Hàm \(g(x)g(z)\) là hàm nhân vì
+dạng toàn phương bằng
+\(\left( \sum_{i}^{}c_{i}g\left( x_{i} \right) \right)^{2}\). Hàm
+\(2\gamma x^{\top}z\) là hàm nhân tuyến tính có hệ số dương, nên hàm mũ
+của nó hợp lệ. Tích của hai hàm nhân hợp lệ vẫn hợp lệ. Vậy Gaussian RBF
+xác định dương theo nghĩa đã định nghĩa.
+
+\clearpage
+\subsection{3.6 B.6. Cận sai số kiểm định chéo
+bỏ-một}\label{b.6.-cux1eadn-sai-sux1ed1-kiux1ec3m-ux111ux1ecbnh-chuxe9o-bux1ecf-mux1ed9t}
+
+Giả sử dữ liệu khả tách nghiêm ngặt, có cả hai lớp và SVM lề cứng được
+giải chính xác. Gọi \(\alpha^{\star}\) là một nghiệm đối ngẫu tối ưu.
+Xét chỉ số \(i\) với \(\alpha_{i}^{\star} = 0\). Nghiệm
+\(\alpha_{- i}^{\star}\) khả thi cho bài toán bỏ mẫu \(i\) và có cùng
+giá trị đối ngẫu, vì các số hạng chứa \(\alpha_{i}^{\star}\) đều bằng 0.
+Mọi nghiệm khả thi của bài toán rút gọn có thể mở rộng bằng cách chèn
+\(\alpha_{i} = 0\), trở thành nghiệm khả thi của bài toán gốc. Vậy giá
+trị tối ưu đối ngẫu của hai bài toán bằng nhau.
+
+Nghiệm nguyên thủy ban đầu vẫn khả thi khi bỏ một ràng buộc. Đối ngẫu
+mạnh cho cả hai bài toán khả tách chứng tỏ nghiệm ban đầu vẫn tối ưu ở
+bài toán rút gọn. Vector \(w\) tối ưu duy nhất nhờ tính lồi chặt theo
+\(w\): nếu hai vector khác nhau cho cùng mục tiêu tối ưu thì trung điểm
+khả thi có mục tiêu thấp hơn. Hơn nữa, \(w \neq 0\) vì dữ liệu có hai
+lớp; do
+\(w = \sum_{j}^{}\alpha_{j}^{\star}y_{j}\phi\left( x_{j} \right)\), phải
+có ít nhất một hệ số dương. Điều kiện
+\(\sum_{j}^{}\alpha_{j}^{\star}y_{j} = 0\) bảo đảm có hệ số dương ở cả
+hai lớp. Các điểm đó không bị loại vì \(\alpha_{i}^{\star} = 0\). KKT
+của bài toán rút gọn buộc
+\(y_{j}\left( \langle w,\phi\left( x_{j} \right)\rangle + b \right) = 1\)
+tại những điểm này, nên \(b\) cũng không đổi.
+
+Suy ra hàm quyết định khi bỏ mẫu \(i\) bằng hàm quyết định ban đầu. Khi
+đó
+\(y_{i}f^{( - i)}\left( x_{i} \right) = y_{i}f\left( x_{i} \right) \geq 1 > 0\).
+Mọi mẫu có hệ số đối ngẫu bằng 0 đều được phân loại đúng khi bị bỏ khỏi
+tập train. Sai số bỏ-một chỉ có thể phát sinh ở các mẫu có
+\(\alpha_{i}^{\star} > 0\). Do đó
+
+\[E_{LOO} = \frac{1}{n}\sum_{i}^{}\mathbf{1}_{\{ y_{i}f^{( - i)}\left( x_{i} \right) \leq 0\}} \leq \frac{\mid \{ i:\alpha_{i}^{\star} > 0\} \mid}{n}.\]
+
+Đây là cận trên, không phải đẳng thức. Bài C.4 kiểm chứng riêng trên dữ
+liệu khả tách. Không áp dụng trực tiếp cho SVM lề mềm của thực nghiệm
+gạo hoặc cho kiểm định chéo theo phiên, vì giả thiết và phép chia tập
+khác nhau.
+
+\clearpage
+\section{4. Phần C --- Bài tập}\label{phux1ea7n-c-buxe0i-tux1eadp}
+
+\subsection{4.1 C.1. SVM lề cứng giải
+tay}\label{c.1.-svm-lux1ec1-cux1ee9ng-giux1ea3i-tay}
+
+Cho \(x_{1} = (2,0),x_{2} = (0,2)\) lớp dương, \(x_{3} = (0,0)\) lớp âm.
+Các ràng buộc là \(2w_{1} + b \geq 1\), \(2w_{2} + b \geq 1\),
+\(- b \geq 1\). Từ \(b \leq - 1\) suy ra \(w_{1},w_{2} \geq 1\). Vì thế
+\(\frac{1}{2}\left( w_{1}^{2} + w_{2}^{2} \right) \geq 1\), đạt được tại
+\(w = (1,1)^{\top},b = - 1\).
+
+Siêu phẳng quyết định \(x_{1} + x_{2} = 1\), hai biên
+\(x_{1} + x_{2} = 0,2\). Lề toàn phần \(2/\sqrt{2} = \sqrt{2}\). Từ
+\(w = \left( 2\alpha_{1},2\alpha_{2} \right)^{\top}\) suy ra
+\(\alpha_{1} = \alpha_{2} = 1/2\); ràng buộc đẳng thức cho
+\(\alpha_{3} = 1\). Mọi \(\alpha_{i} \geq 0\), mọi biên có dấu
+\(y_{i}f\left( x_{i} \right) = 1\), điều kiện dừng và bù trừ đều thỏa.
+Đối ngẫu có giá trị \(2 - 1 = 1\), bằng giá trị nguyên thủy. Do đó đây
+là nghiệm tối ưu toàn cục, cả ba điểm là vector hỗ trợ.
+
+\subsection{4.2 C.2. XOR}\label{c.2.-xor}
+
+Quy ước nhãn dương tại \((0,1),(1,0)\), âm tại \((0,0),(1,1)\). Nếu có
+siêu phẳng phân loại nghiêm ngặt thì \(b < 0\), \(w_{1} + b > 0\),
+\(w_{2} + b > 0\), \(w_{1} + w_{2} + b < 0\). Cộng hai bất đẳng thức
+dương cho \(w_{1} + w_{2} + 2b > 0\), trong khi cộng hai bất đẳng thức
+âm cho \(w_{1} + w_{2} + 2b < 0\), mâu thuẫn.
+
+Ánh xạ tường minh cho \(k(x,z) = \left( x^{\top}z + 1 \right)^{2}\) là
+
+\[\phi(x) = \left( x_{1}^{2},\sqrt{2}x_{1}x_{2},x_{2}^{2},\sqrt{2}x_{1},\sqrt{2}x_{2},1 \right)^{\top}.\]
+
+Khai triển tích vô hướng cho đúng \(k\). Chọn
+\(w_{\phi} = \left( 1, - \sqrt{2},1,0,0,0 \right)^{\top},b = - 1/2\);
+\(f(x) = \left( x_{1} - x_{2} \right)^{2} - 1/2\) nhận \(+ 1/2\) ở lớp
+dương và \(- 1/2\) ở lớp âm.
+
+\subsection{4.3 C.3. Phản ví dụ hàm nhân khoảng
+cách}\label{c.3.-phux1ea3n-vuxed-dux1ee5-huxe0m-nhuxe2n-khoux1ea3ng-cuxe1ch}
+
+Chọn \(x_{1} = 0,x_{2} = 1\) trong \(\mathbb{R}\), \(K = \begin{pmatrix}
+0 & 1 \\
+1 & 0
+\end{pmatrix}\). Với \(c = (1, - 1)^{\top}\), \(c^{\top}Kc = - 2 < 0\).
+Vì vậy \(k(x,z) = \| x - z\|\) không xác định dương. Notebook kiểm tra
+cả dạng toàn phương và trị riêng \(( - 1,1)\).
+
+\clearpage
+\subsection{4.4 C.4. Ảnh hưởng của \texorpdfstring{$C$ và $\gamma$}{C và gamma}}\label{c.4.-ux1ea3nh-hux1b0ux1edfng-cux1ee7a-mathbfc-vuxe0-mathbfgamma}
+
+Sinh 240 điểm Two Moons, noise 0,22, seed 42. SVM RBF từ Phần A, lưới
+\(C,\gamma \in \{ 0.1,1,10\}\), kiểm định phân tầng 5 fold ngoài và 3
+fold trong; chuẩn hóa chỉ trên train. Tổng số phép fit vòng trong
+\(5 \times 3 \times 9 = 135\). Chọn cấu hình có sai số vòng trong thấp
+nhất và đánh giá trên fold ngoài. Với RBF, độ rộng lề trong RKHS được
+tính là \(2/\sqrt{(\alpha \odot y)^{\top}K(\alpha \odot y)}\).
+
+\begin{center}\includegraphics[width=5.0685in,height=3.68618in]{figures/image2.png}\end{center}
+
+\begin{center}\small\itshape Hình 1. Bản đồ nhiệt sai số vòng trong (Two Moons).\end{center}
+
+\begin{center}\small\itshape Bảng 3. Kết quả đánh giá vòng ngoài C.4.\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1538}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1538}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1538}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3077}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2308}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Fold}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+C
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+γ
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Sai số (\%)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Số SV}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 1 & 1 & 6.25 & 61 \\
+2 & 10 & 1 & 6.25 & 40 \\
+3 & 10 & 1 & 8.33 & 35 \\
+4 & 10 & 1 & 4.17 & 42 \\
+5 & 10 & 1 & 2.08 & 43 \\
+\end{longtable}
+
+Sai số trung bình \(5{,}42\% \pm 2{,}38\%\) (độ lệch chuẩn mẫu); Accuracy
+\(94{,}58\%\). Bản đồ nhiệt là trung bình vòng trong, không phải kết quả
+test của từng cấu hình.
+
+\clearpage
+\subsubsection{4.4.1 C.4. Số vector hỗ trợ, độ rộng lề và cận
+LOO}\label{c.4.-sux1ed1-vector-hux1ed7-trux1ee3-ux111ux1ed9-rux1ed9ng-lux1ec1-vuxe0-cux1eadn-loo}
+
+\begin{center}\includegraphics[width=.48\linewidth]{figures/image3.png}\hfill\includegraphics[width=.48\linewidth]{figures/image4.png}\end{center}
+
+\begin{center}\small\itshape Hình 2. Số vector hỗ trợ và độ rộng lề RKHS, trung bình vòng trong.\end{center}
+
+Với \(\gamma = 1\), khi tăng \(C\) từ 0,1 lên 10, số vector hỗ trợ trung
+bình giảm từ 98,27 xuống 31; lề giảm từ 0,850 xuống 0,263. Sai số vòng
+trong giảm từ 10{,}31\% xuống 6{,}67\%. Nhưng với \(C = 10\), tăng
+\(\gamma\) từ 1 lên 10 làm sai số tăng từ 6{,}67\% lên 9{,}79\%, minh họa
+rằng tăng độ linh hoạt không luôn cải thiện tổng quát hóa.
+
+Để kiểm chứng B.6, tạo riêng tập 20 điểm khả tách (hai lớp có tọa độ thứ
+nhất trái dấu), dùng \(C\) lớn và kiểm tra nghiệm thỏa biên lề cứng
+trong các phép huấn luyện toàn tập và bỏ-một. Năm seed cho kết quả dưới
+đây.
+
+\begin{center}\small\itshape Bảng 4. Đối chiếu cận LOO trên dữ liệu khả tách.\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1772}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2114}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2618}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3496}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Seed}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Số SV}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Cận B.6}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Sai số LOO}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+42 & 2 & 10\% & 0\% \\
+43 & 3 & 15\% & 0\% \\
+44 & 2 & 10\% & 0\% \\
+45 & 3 & 15\% & 0\% \\
+46 & 3 & 15\% & 0\% \\
+\end{longtable}
+
+Mọi phép thử thỏa cận. Sai số bằng 0 trong thí nghiệm này không chứng
+minh cận bằng 0 cho mọi dữ liệu khả tách. Hai Moons có thể chồng lấn nên
+không dùng cận lề cứng để đánh giá trực tiếp các cấu hình lề mềm trên
+đó.
+
+\clearpage
+\subsection{4.5 C.5. Thời gian SMO và hạ tọa độ đối
+ngẫu}\label{c.5.-thux1eddi-gian-smo-vuxe0-hux1ea1-tux1ecda-ux111ux1ed9-ux111ux1ed1i-ngux1eabu}
+
+Với hàm nhân tuyến tính, cập nhật cặp SMO có thể tính trực tiếp
+\(w' = w + t\left( x_{i} - x_{j} \right)\), tránh lưu Gram. Dữ liệu C.5
+có 5 chiều, sinh các cặp đối xứng \((z, + 1),( - z, - 1)\) và trộn bằng
+seed. Vì đối xứng, hàm mục tiêu lồi theo \(b\) và bất biến khi đổi dấu
+\(b\); \(b = 0\) là một lựa chọn tối ưu, giúp so sánh SMO có \(b\) tự do
+với hạ tọa độ không chặn trên cùng giá trị tối ưu. Hai thuật toán dùng
+Numba, warm-up trước khi đo, \(C = 0.1\), dung sai \(10^{- 3}\), đảo thứ
+tự chạy theo seed. Kiểm tra KKT và duality gap trước khi kết luận thời
+gian.
+
+\begin{center}\small\itshape Bảng 5. Thời gian fit theo kích thước mẫu (giây).\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Số mẫu}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{SMO}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Hạ tọa độ}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1.000 & 0.0021 ± 0.0017 & 0.0018 ± 0.0009 \\
+3.000 & 0.0169 ± 0.0069 & 0.0088 ± 0.0018 \\
+10.000 & 0.1142 ± 0.0245 & 0.0402 ± 0.0098 \\
+30.000 & 0.4180 ± 0.0716 & 0.1286 ± 0.0352 \\
+100.000 & 2.1084 ± 0.5823 & 0.4051 ± 0.1281 \\
+\end{longtable}
+
+\begin{center}\includegraphics[width=4.45039in,height=2.86097in]{figures/image5.png}\end{center}
+
+\begin{center}\small\itshape Hình 3. Thời gian fit theo số mẫu, trung bình và độ lệch chuẩn của 5
+seed.\end{center}
+
+Tại 100.000 mẫu, tỷ lệ thời gian SMO/CD khoảng 5,20. Kết quả chỉ đại
+diện dữ liệu đối xứng, số chiều và điều kiện đo này. Không khẳng định hạ
+tọa độ luôn nhanh hơn mọi SMO; không so trực tiếp thời gian của bản Gram
+đầy đủ với bản tuyến tính tối ưu. Thời gian Colab có thể khác số liệu
+lưu kèm.
+
+\clearpage
+\section{5. Phần D --- Ứng dụng thực
+tiễn}\label{phux1ea7n-d-ux1ee9ng-dux1ee5ng-thux1ef1c-tiux1ec5n}
+
+\subsection{5.1 D.1. Thiết kế thu thập và mô tả dữ
+liệu}\label{d.1.-thiux1ebft-kux1ebf-thu-thux1eadp-vuxe0-muxf4-tux1ea3-dux1eef-liux1ec7u}
+
+Bộ dữ liệu gồm năm nhãn: Bắc Thơm, Đài Thơm 8, Gạo Nhật (mã JAPONICA),
+Khang Dân và Séng Cù. Gạo được mua tại cửa hàng bán gạo ở chợ; nhãn lấy
+theo tên thương mại khi mua. Ảnh bao bì do nhóm cung cấp được trình bày
+tại Phụ lục D. Mỗi nhãn có 3 lượt chụp trên mỗi máy, mỗi phiên. Ảnh chụp
+trong nhà, trên nền tương phản tối màu, có thước chia milimét, điện
+thoại cầm tay hướng từ trên xuống.
+
+\begin{center}\small\itshape Bảng 6. Phân bố số vùng hạt nguyên sau phân đoạn.\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2800}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1766}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1766}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1766}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1901}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Giống}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{P1}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{P2}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{P3}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Tổng}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Bắc Thơm & 485 & 604 & 711 & 1800 \\
+Đài Thơm 8 & 460 & 596 & 448 & 1504 \\
+Gạo Nhật & 465 & 723 & 561 & 1749 \\
+Khang Dân & 442 & 708 & 526 & 1676 \\
+Séng Cù & 514 & 751 & 528 & 1793 \\
+Tổng & 2366 & 3382 & 2774 & 8522 \\
+\end{longtable}
+
+P1: tối 27/11/2026, sử dụng đèn điện trong nhà; P2: sáng 28/11/2026 và
+P3: chiều 28/11/2026, có một phần ánh sáng tự nhiên. M1: Redmi Note 12
+Turbo; M2: Samsung Galaxy A26. P1 M1 gồm ảnh PNG cắt/xoay; P2--P3 M1 là
+ảnh gốc 4624 × 2080; M2 là ảnh nén Zalo 960 × 1280. Hai máy có lượt rải
+riêng; chưa đối chiếu định danh hạt vật lý. Điện thoại không cố định
+trên giá, ánh sáng chưa được kiểm soát khuếch tán; vì vậy quy trình chưa
+đáp ứng đầy đủ chuẩn chụp D.1. Bao bì chỉ hỗ trợ xác nhận nhãn thương
+mại, chưa xác nhận độc lập giống hoặc xuất xứ.
+
+Quy ước tên ảnh \texttt{GIONG\_P1\_M1\_01.jpg}, trong đó các trường lần
+lượt là giống, phiên, máy, lượt. Mã lượt 01--03 là thứ tự trong mỗi máy
+và không hàm ý cùng đám hạt giữa hai máy. Tệp metadata giữ tên nguồn,
+kích thước, tỷ lệ pixel/mm và cờ sử dụng. Ảnh PNG được chuyển JPEG chất
+lượng 95; JPEG được sao chép nguyên trạng. Do đó thư mục
+\texttt{anh\_goc} là đầu vào đã chuẩn hóa tên, không phải mọi ảnh đều
+nguyên bản camera.
+
+\clearpage
+\subsection{5.2 D.2. Đọc thước và tiền xử lý
+ảnh}\label{d.2.-ux111ux1ecdc-thux1b0ux1edbc-vuxe0-tiux1ec1n-xux1eed-luxfd-ux1ea3nh}
+
+Mỗi ảnh được hiệu chuẩn kích thước riêng. Thước có vạch lặp lại theo
+milimét, nên quét tín hiệu độ sáng dọc các đường song song với mép ảnh
+(cả ngang và dọc). Code giới hạn dải tìm chu kỳ, yêu cầu đường quét chứa
+ít nhất 40 chu kỳ, trừ nền trơn, nhân cửa sổ Hann và đệm 0 trước FFT.
+Đỉnh phổ được so với trung vị công suất trong dải; lấy trung vị chu kỳ
+của các đường cùng hướng, cùng phía, có chu kỳ gần ứng viên tốt nhất.
+Nếu \(s\) là số px/mm, chiều dài \(l_{mm} = l_{px}/s\), diện tích
+\(A_{mm^{2}} = A_{px}/s^{2}\). Mask thước được loại khỏi phân đoạn.
+
+Cần lưu ý FFT có thể bắt nhầm bội/hài của vạch thước. Bản notebook hiện
+tại chọn đỉnh phổ và trung vị đường quét, không có kiểm định tự tương
+quan độc lập. Đối chiếu tỷ lệ với metadata và chiều dài hạt chỉ là kiểm
+tra hợp lý/tái lập, không phải hiệu chuẩn đo lường truy xuất chuẩn. Nên
+kiểm tra thủ công một đoạn 50 mm trên mẫu ảnh nếu sử dụng kết quả đo
+kích thước để ra quyết định thực tế.
+
+\textbf{Phân ngưỡng và hình thái học.} Chuyển ảnh sang xám, ước lượng
+nền bằng phép mở hình thái với đường kính khoảng 4 mm rồi trừ nền. Otsu
+{[}7{]} chọn ngưỡng tối đa hóa phương sai giữa hai lớp điểm ảnh,
+\(\sigma_{B}^{2}(t) = \omega_{0}(t)\omega_{1}(t)\left\lbrack \mu_{0}(t) - \mu_{1}(t) \right\rbrack^{2}\),
+trên vùng ngoài thước. Thực hiện mở hình thái với bán kính khoảng 0,25
+mm, lấp lỗ, gán nhãn liên thông 8, loại vùng chạm mép hoặc thước và vùng
+diện tích nhỏ hơn 1 mm\(^{2}\).
+
+\textbf{Watershed và lọc.} Ước lượng diện tích hạt chuẩn \(A_{1}\) theo
+trung vị vùng đặc. Các vùng quá lớn hoặc có solidity thấp được coi là
+nghi dính. Tính biến đổi khoảng cách, làm trơn, tìm cực đại địa phương
+bằng h-maxima và dùng watershed có marker trên âm của bản đồ khoảng
+cách. Nhãn sau tách được phân loại thành hạt nguyên, hạt gãy
+(\(A < 0.6A_{1}\)) hoặc cụm chưa tách (ngưỡng diện tích \(1.5A_{1}\) và
+kiểm tra độ đặc theo code). Chỉ hạt nguyên đi vào D.3. Các ngưỡng là lựa
+chọn triển khai, cần kiểm tra trực quan khi thay đổi điều kiện chụp.
+
+\clearpage
+\subsubsection{5.2.1 D.2. Kiểm tra phân đoạn và trùng
+lặp}\label{d.2.-kiux1ec3m-tra-phuxe2n-ux111oux1ea1n-vuxe0-truxf9ng-lux1eb7p}
+
+\begin{center}\includegraphics[width=5.56299in,height=3.47687in]{figures/image6.jpg}\end{center}
+
+\begin{center}\small\itshape Hình 4. Ảnh minh họa kiểm tra bộ ảnh thu thập; xem ảnh nhãn và overlay
+từng ảnh trong thư mục kết quả khi tái lập.\end{center}
+
+Metadata ghi nhận loại \texttt{JAPONICA\_P1\_M1\_02} vì trùng một phần
+với lượt 03 và chất lượng thấp hơn. Hai cặp Khang Dân cùng phiên P2,
+cùng máy có ghi chú trùng một phần và vẫn được giữ. Các bản ghi này
+không được chia sang train và test khác phiên. Tuy nhiên, việc giữ trùng
+trong cùng phiên có thể làm tăng trọng số của một số hạt và số lượng mẫu
+phân đoạn không bằng số hạt vật lý độc lập. Cần ghi rõ giới hạn này
+trong thẻ dữ liệu.
+
+Khi chạy lại notebook D.2, kết quả đối chiếu
+\texttt{kiem\_tra\_lai\_D2.csv} khớp metadata ở 89 ảnh theo số vùng hạt
+nguyên và tỷ lệ làm tròn. Chất lượng từng mask vẫn cần kiểm tra thủ công
+có mẫu đối chiếu; không có nhãn phân đoạn ground truth để tính IoU hoặc
+Dice. Các hạt gãy bị loại, nên kết quả mô hình chỉ áp dụng cho hạt được
+nhận là nguyên, không suy rộng trực tiếp sang gạo tấm.
+
+\clearpage
+\subsection{5.3 D.3. Đặc trưng hình thái và màu
+sắc}\label{d.3.-ux111ux1eb7c-trux1b0ng-huxecnh-thuxe1i-vuxe0-muxe0u-sux1eafc}
+
+Với mask từng hạt, trích các thuộc tính của vùng liên thông, quy đổi
+theo tỷ lệ \(s\). Trục lớn và nhỏ là chiều dài trục của ellipse tương
+đương theo moment bậc hai. Chu vi được ước lượng bằng Crofton để giảm
+phụ thuộc hướng lưới pixel.
+
+\begin{center}\small\itshape Bảng 7. Bảy đặc trưng hình thái.\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.5333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Đặc trưng}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Đơn vị}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Định nghĩa}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Diện tích & mm\(^{2}\) & \(A_{px}/s^{2}\) \\
+Chu vi & mm & \(P_{Crofton}/s\) \\
+Trục lớn & mm & \(a_{px}/s\) \\
+Trục nhỏ & mm & \(b_{px}/s\) \\
+Tỷ lệ dài/rộng & -- & \(a_{px}/b_{px}\) \\
+Độ tròn & -- & \(4\pi A/P^{2}\) \\
+Độ đặc & -- & \(A/A_{convex}\) \\
+\end{longtable}
+
+Hạt dài, hạt ngắn và tròn có thể phân biệt qua tỷ lệ trục và kích thước
+tuyệt đối. Độ tròn nhạy với biến dạng biên do nén; độ đặc có thể hỗ trợ
+phân biệt hình dạng lõm hoặc cụm. Các đại lượng đều phụ thuộc chất lượng
+mask.
+
+Với mỗi kênh \(v\) của RGB, HSV và CIELAB, tính trên \(m\) pixel trong
+mask:
+
+\[\mu_{v} = \frac{1}{m}\sum_{p}^{}v_{p},\quad\quad\sigma_{v} = \sqrt{\frac{1}{m}\sum_{p}^{}\left( v_{p} - \mu_{v} \right)^{2}}.\]
+
+RGB và S,V trong miền {[}0,1{]}, H trong {[}0,360), L* trong
+{[}0,100{]}, a*, b* có dấu theo OpenCV float. Chín kênh cho 18 đặc
+trưng. Hue dùng trung bình và độ lệch chuẩn tuyến tính theo bản cài đặt,
+không xử lý vòng tròn; điều này có thể gây sai lệch gần 0/360 độ hoặc ở
+vùng độ bão hòa thấp. Không hiệu chuẩn màu bằng thẻ màu vật lý, nên đặc
+trưng màu nhạy với ánh sáng và xử lý ảnh của điện thoại.
+
+\clearpage
+\subsubsection{5.3.1 D.3. Kết cấu GLCM có mặt
+nạ}\label{d.3.-kux1ebft-cux1ea5u-glcm-cuxf3-mux1eb7t-nux1ea1}
+
+Ma trận đồng hiện mức xám {[}8{]} biểu diễn tần suất hai mức xám cùng
+xuất hiện ở độ lệch không gian cho trước. Để hạn chế khác biệt độ phân
+giải, ảnh xám và mask được tái lấy mẫu về 4 px/mm. Tín hiệu ảnh nhân
+mask được chia cho độ phủ sau tái lấy mẫu; pixel hợp lệ khi độ phủ ít
+nhất 0,9. Lượng tử hóa 32 mức, đếm cặp pixel hợp lệ ở bốn hướng
+\((0,1),(1,1),(1,0),(1, - 1)\), cộng ma trận và chuyển vị rồi chuẩn hóa
+tổng bằng 1. Độ lệch chéo có khoảng cách vật lý \(\sqrt{2}/4\) mm khác
+hướng trục \(1/4\) mm; gộp hướng giảm nhạy xoay nhưng không tạo bất biến
+hoàn toàn.
+
+Gọi \(P_{ij}\) là ma trận chuẩn hóa,
+\(\mu_{i},\mu_{j},\sigma_{i},\sigma_{j}\) là moment của hai phân phối
+biên. Sáu đặc trưng:
+
+\[\begin{array}{r}
+Contrast = \sum_{ij}^{}(i - j)^{2}P_{ij}, \\
+Dissimilarity = \sum_{ij}^{}{\mid i - j \mid}P_{ij}, \\
+Homogeneity = \sum_{ij}^{}\frac{P_{ij}}{1 + (i - j)^{2}}, \\
+ASM = \sum_{ij}^{}P_{ij}^{2},\quad\quad Energy = \sqrt{ASM}, \\
+Correlation = \sum_{ij}^{}\frac{\left( i - \mu_{i} \right)\left( j - \mu_{j} \right)P_{ij}}{\sigma_{i}\sigma_{j}}.
+\end{array}\]
+
+Khi mẫu số tương quan bằng 0, code quy ước giá trị 1; nếu không có cặp
+hợp lệ thì báo đặc trưng thiếu để kiểm tra. Năng lượng và ASM có quan hệ
+phụ thuộc, được giữ như hai thống kê GLCM theo thiết kế. Việc giảm độ
+phân giải về mức chung không phục hồi thông tin đã mất khi ảnh nén.
+
+\textbf{Đầu ra:} \texttt{dac\_trung\_hat.csv} có 8.522 dòng, 40 cột gồm
+31 đặc trưng và 9 cột nhãn/siêu dữ liệu; không có NaN/Inf trong 31 đặc
+trưng.
+
+\texttt{danh\_sach\_dac\_trung.csv} là danh sách trắng cho đầu vào mô
+hình. Không đưa tên ảnh, giống, phiên, máy, lượt, nhãn vùng, tỷ lệ
+px/mm, id hạt hoặc số cặp GLCM vào \(X\). Những cột này chỉ phục vụ truy
+vết và chia tập.
+
+\clearpage
+\subsection{5.4 D.4. Mô hình hóa và kiểm định chéo lồng
+nhau}\label{d.4.-muxf4-huxecnh-huxf3a-vuxe0-kiux1ec3m-ux111ux1ecbnh-chuxe9o-lux1ed3ng-nhau}
+
+Mô hình SVM sử dụng OvO từ Phần A; đối chứng là k-NN và Logistic
+Regression từ scikit-learn. Chuẩn hóa
+\(x'_{j} = \left( x_{j} - \mu_{j} \right)/\sigma_{j}\) với tham số học
+trên train, áp dụng cùng biến đổi cho validation/test. Nếu phương sai
+bằng 0, StandardScaler xử lý theo quy ước thư viện. Không khớp scaler
+trên toàn bộ dữ liệu.
+
+\begin{center}\small\itshape Bảng 8. Lưới siêu tham số D.4 (31 đặc trưng).\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2467}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.5667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1866}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Mô hình}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Lưới}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Số cấu hình}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+SVM Linear & \(C \in \{ 0.01,0.03,0.1\}\) & 3 \\
+SVM Poly & \(C \in \{ 0.1,1\}\); \(d \in \{ 2,3\}\); \(\gamma = 1/31\) &
+4 \\
+SVM RBF & \(C \in \{ 0.1,1\}\); \(\gamma \in \{ 0.5/31,2/31\}\) & 4 \\
+k-NN & \(k \in \{ 3,7,15\}\) & 3 \\
+Logistic & \(C \in \{ 0.1,1,10\}\) & 3 \\
+\end{longtable}
+
+Vòng ngoài Leave-One-Group-Out lần lượt giữ P1, P2, P3 làm test. Vòng
+trong chia hai phiên còn lại thành hai phép train--validation đổi chỗ.
+Chọn cấu hình theo F1-macro trung bình validation rồi fit lại trên cả
+hai phiên train. Với 17 cấu hình, tổng số phép fit vòng trong là
+\(17 \times 2 \times 3 = 102\), vòng ngoài 15. Các kiểm tra assert xác
+nhận không giao phiên, không giao tên ảnh, mỗi mẫu có đúng một dự đoán
+ngoài mẫu trên mỗi mô hình. SMO dùng tol \(10^{- 3}\) và tối đa 200.000
+bước cho từng bộ nhị phân.
+
+\subsubsection{5.4.1. Chỉ số đánh
+giá}\label{chux1ec9-sux1ed1-ux111uxe1nh-giuxe1}
+
+Accuracy là tỷ lệ mẫu đúng;
+\(P_{c} = TP_{c}/\left( TP_{c} + FP_{c} \right)\),
+\(R_{c} = TP_{c}/\left( TP_{c} + FN_{c} \right)\),
+\(F1_{c} = 2P_{c}R_{c}/\left( P_{c} + R_{c} \right)\). Nếu mẫu số 0, quy
+ước điểm 0. F1-macro là trung bình không trọng số của \(F1_{c}\) qua năm
+lớp; Balanced Accuracy là trung bình recall. Báo cáo trung bình và độ
+lệch chuẩn mẫu theo ba fold ngoài. Không xem 8.522 hạt là 8.522 lần đánh
+giá độc lập.
+
+\clearpage
+\subsubsection{5.4.2 D.4. Kết quả huấn
+luyện}\label{d.4.-kux1ebft-quux1ea3-huux1ea5n-luyux1ec7n}
+
+\begin{center}\small\itshape Bảng 9. Kết quả D.4, trung bình và độ lệch chuẩn mẫu qua 3 phiên (\%).\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2800}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2433}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2433}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Mô hình}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Accuracy}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{F1-macro}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Balanced Acc.}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+SVM Polynomial & 61.05 ± 17.86 & 58.01 ± 20.75 & 60.30 \\
+k-NN & 60.16 ± 16.73 & 57.59 ± 18.57 & 59.42 \\
+SVM RBF & 59.91 ± 20.55 & 57.33 ± 22.57 & 59.24 \\
+SVM Linear & 58.67 ± 17.67 & 55.89 ± 19.95 & 58.11 \\
+Logistic Regression & 56.78 ± 15.28 & 54.60 ± 17.21 & 56.52 \\
+\end{longtable}
+
+\begin{center}\includegraphics[width=4.20315in,height=1.86807in]{figures/image7.png}\end{center}
+
+\begin{center}\small\itshape Hình 5. So sánh F1-macro trung bình giữa các mô hình (3 fold theo
+phiên).\end{center}
+
+SVM Polynomial có điểm trung bình cao nhất trong năm cấu hình họ mô
+hình. Chênh lệch với k-NN chỉ khoảng 0,42 điểm phần trăm F1; độ lệch
+chuẩn theo phiên cao, nên không thể tuyên bố vượt trội có ý nghĩa thống
+kê. Kết quả ba fold phản ánh các mô hình đã được chọn cấu hình riêng
+trong vòng trong, không phải một mô hình duy nhất được huấn luyện trên
+toàn bộ 8.522 mẫu.
+
+\begin{center}\small\itshape Bảng 10. Accuracy theo phiên kiểm tra (\%).\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3571}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2143}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2143}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2143}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Mô hình}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{P1}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{P2}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{P3}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Logistic Regression & 39.14 & 65.26 & 65.93 \\
+SVM Linear & 38.33 & 67.42 & 70.26 \\
+SVM Polynomial & 40.45 & 70.46 & 72.24 \\
+SVM RBF & 36.35 & 69.22 & 74.15 \\
+k-NN & 40.87 & 70.79 & 68.82 \\
+\end{longtable}
+
+Sự khác biệt rõ giữa P1 và hai phiên sau gợi ý dịch chuyển phân phối.
+Ảnh cắt và nén ở P1 là một giả thuyết, không phải nguyên nhân đã được cô
+lập. SVM đa thức được chọn để phân tích khám phá D.5 vì có F1 trung bình
+cao nhất; kết quả này không phải đánh giá xác nhận độc lập cho việc chọn
+họ mô hình tốt nhất.
+
+\clearpage
+\subsection{5.5 D.5. Ma trận nhầm lẫn và phân tích sai
+số}\label{d.5.-ma-trux1eadn-nhux1ea7m-lux1eabn-vuxe0-phuxe2n-tuxedch-sai-sux1ed1}
+
+\begin{center}\includegraphics[width=5.99567in,height=3.52686in]{figures/image8.png}\end{center}
+
+\begin{center}\small\itshape Hình 6. Ma trận nhầm lẫn gộp dự đoán ngoài mẫu của từng mô hình.\end{center}
+
+\begin{center}\small\itshape Bảng 11. Chỉ số gộp theo lớp của SVM Polynomial (\%).\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2867}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1933}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1733}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1733}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1733}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Giống}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Precision}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Recall}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{F1}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Số mẫu}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Bắc Thơm & 53.80 & 70.83 & 61.15 & 1800 \\
+Đài Thơm 8 & 44.57 & 52.39 & 48.17 & 1504 \\
+Gạo Nhật & 96.76 & 81.99 & 88.77 & 1749 \\
+Khang Dân & 59.57 & 54.42 & 56.88 & 1676 \\
+Séng Cù & 68.20 & 52.15 & 59.10 & 1793 \\
+\end{longtable}
+
+Gạo Nhật có F1 cao nhất trong SVM đa thức, nhất quán với hình dạng ngắn
+và rộng hơn trong dữ liệu. Đài Thơm 8 có F1 thấp nhất. Cặp Séng Cù--Đài
+Thơm 8 có 771 trường hợp nhầm hai chiều, cặp Khang Dân--Bắc Thơm có 648
+trường hợp. Đây là dấu hiệu hai cặp có đặc trưng tương đồng hoặc chịu
+tác động của dịch chuyển miền. Không quy hoàn toàn sai số cho giống gạo
+vì nhãn và chất lượng ảnh chưa được kiểm nghiệm độc lập. Các chỉ số lớp
+gộp theo hạt khác với trung bình theo phiên, do số hạt mỗi phiên khác
+nhau.
+
+\clearpage
+\subsubsection{5.5.1 D.5. Độ bền khi thay đổi thiết
+bị}\label{d.5.-ux111ux1ed9-bux1ec1n-khi-thay-ux111ux1ed5i-thiux1ebft-bux1ecb}
+
+Mỗi vòng ngoài giữ riêng một phiên. Chọn một máy nguồn; vòng trong chỉ
+dùng hai phiên còn lại của máy nguồn để chọn siêu tham số SVM
+Polynomial. Huấn luyện trên hai phiên của máy nguồn rồi đánh giá trên cả
+máy nguồn và máy đích của phiên giữ lại. Có 12 tổ hợp đánh giá (3 phiên,
+2 nguồn, 2 đích). Cách này kiểm tra đồng thời việc đổi phiên và đổi
+thiết bị, không cho phép dữ liệu máy đích tham gia tối ưu.
+
+\begin{center}\small\itshape Bảng 12. Độ bền thiết bị: trung bình và độ lệch chuẩn mẫu (\%).\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Train}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Test}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Accuracy}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{F1-macro}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+M1 & M1 & 62.56 ± 19.08 & 61.69 ± 19.06 \\
+M1 & M2 & 46.72 ± 15.65 & 40.98 ± 15.88 \\
+M2 & M1 & 49.66 ± 9.73 & 46.25 ± 13.73 \\
+M2 & M2 & 58.72 ± 17.71 & 55.47 ± 20.24 \\
+\end{longtable}
+
+\begin{center}\includegraphics[width=4.75945in,height=2.71969in]{figures/image9.png}\end{center}
+
+\begin{center}\small\itshape Hình 7. Độ bền theo cặp máy train/test, trung bình 3 phiên.\end{center}
+
+F1-macro giảm 20,71 điểm phần trăm khi M1 sang M2 so với M1 sang M1, và
+giảm 9,22 điểm phần trăm khi M2 sang M1 so với M2 sang M2. Hai chiều suy
+giảm không đối xứng. Vì máy M2 dùng ảnh nén Zalo, M1 dùng ảnh có nhiều
+mức chất lượng, và lượt rải khác nhau, kết quả là độ lệch tổng hợp giữa
+nguồn ảnh, không phải ước lượng nhân quả riêng của phần cứng. Muốn cô
+lập ảnh hưởng phần cứng cần kiểm soát cách xuất ảnh, bố trí ánh sáng,
+khoảng cách và mẫu vật.
+
+\clearpage
+\subsubsection{5.5.2 D.5. Khảo sát nhóm đặc
+trưng}\label{d.5.-khux1ea3o-suxe1t-nhuxf3m-ux111ux1eb7c-trux1b0ng}
+
+Khảo sát riêng 7 hình thái, 18 màu, 6 GLCM và toàn bộ 31 đặc trưng, với
+cùng cấu hình SVM Polynomial \(C = 0.1,d = 2,\gamma = 1/31\). Chuẩn hóa
+theo train cho từng nhóm. Không chọn riêng tham số cho từng tập đặc
+trưng; vì thế đây là so sánh với cấu hình cố định, không phải so sánh
+tối ưu của mọi nhóm. Cũng cần lưu ý mức gamma cố định có thể tạo độ lớn
+kernel khác nhau theo số chiều.
+
+\begin{center}\small\itshape Bảng 13. Khảo sát đặc trưng (\%).\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Nhóm}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Accuracy}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{F1-macro}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Hình thái & 57.81 ± 2.45 & 50.48 ± 2.64 \\
+GLCM & 29.90 ± 1.78 & 24.73 ± 4.05 \\
+Màu sắc & 28.95 ± 5.27 & 23.65 ± 9.53 \\
+Kết hợp & 60.42 ± 18.96 & 57.21 ± 22.12 \\
+\end{longtable}
+
+\begin{center}\includegraphics[width=4.69764in,height=2.68436in]{figures/image10.png}\end{center}
+
+\begin{center}\small\itshape Hình 8. Ảnh hưởng của nhóm đặc trưng với cấu hình SVM cố định.\end{center}
+
+Hình thái có F1-macro độc lập cao hơn và độ lệch chuẩn thấp hơn hai nhóm
+còn lại. Kết hợp cả ba nhóm tăng F1 trung bình lên 57{,}21\% nhưng biến
+động lớn. Điều này gợi ý hình thái ổn định hơn qua phiên, trong khi màu
+và kết cấu có thể chịu dịch chuyển do ánh sáng, độ phân giải và nén.
+Chưa đủ để xác định loại bỏ màu hoặc GLCM sẽ tăng điểm; cần thiết kế thí
+nghiệm mới, chọn đặc trưng ở vòng trong và đánh giá độc lập.
+
+\clearpage
+\subsubsection{5.5.3 D.5. Thực nghiệm bổ sung năm lần
+chạy}\label{d.5.-thux1ef1c-nghiux1ec7m-bux1ed5-sung-nux103m-lux1ea7n-chux1ea1y}
+
+Đề bài yêu cầu ít nhất năm lần chạy hoặc năm fold. Dữ liệu thực chỉ có
+ba phiên, nên không tạo năm fold phiên giả. Bổ sung năm seed 42--46, lấy
+ngẫu nhiên hai phần ba số ảnh (làm tròn lên) trong từng nhóm phiên, máy,
+giống của tập train. Giữ toàn bộ hạt thuộc ảnh đã chọn, giữ nguyên phiên
+test và cấu hình đã chọn ở D.4 trên tập train đầy đủ của fold tương ứng.
+Cách này đo độ nhạy khi giảm số ảnh train, không phải lặp toàn bộ tối ưu
+tham số. Mỗi seed chạy ba fold và năm mô hình, tổng 75 lần fit.
+
+\begin{center}\small\itshape Bảng 14. Thống kê 5 seed lấy mẫu ảnh huấn luyện (\%).\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Mô hình}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Accuracy}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{F1-macro}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Logistic Regression & 56.19 ± 1.00 & 53.78 ± 1.20 \\
+SVM Linear & 57.68 ± 0.60 & 54.73 ± 0.85 \\
+SVM Polynomial & 59.54 ± 1.68 & 56.45 ± 1.48 \\
+SVM RBF & 58.33 ± 1.57 & 55.72 ± 1.64 \\
+k-NN & 59.99 ± 0.57 & 57.58 ± 0.69 \\
+\end{longtable}
+
+Tính trung bình ba fold trong từng seed trước, sau đó trung bình và độ
+lệch chuẩn mẫu qua năm seed. Độ lệch chuẩn của bảng này nhỏ hơn độ lệch
+theo phiên ở D.4 vì các seed đều đánh giá trên cùng ba phiên. Không diễn
+giải nó như khoảng tin cậy từ năm bộ test độc lập. k-NN có F1 trung bình
+cao nhất trong phép thử giảm ảnh train, trong khi Polynomial cao nhất ở
+D.4. Hai kết luận thuộc hai giao thức khác nhau, không mâu thuẫn.
+
+\subsubsection{5.5.4. Hạn chế và khả năng ứng
+dụng}\label{hux1ea1n-chux1ebf-vuxe0-khux1ea3-nux103ng-ux1ee9ng-dux1ee5ng}
+
+Hệ thống có thể hỗ trợ sàng lọc sơ bộ một mẫu gạo nghi sai nhãn, nếu
+nguồn ảnh được chuẩn hóa và chỉ xét năm nhãn đã học. Không nên sử dụng
+như chứng cứ khẳng định giống, xuất xứ hoặc chất lượng pháp lý. Một loại
+gạo ngoài năm lớp vẫn bị gán vào một trong năm nhãn nếu không có cơ chế
+từ chối. Hướng cải tiến: thu thập thêm lô gạo có xác nhận, dùng ảnh
+nguyên bản và chuẩn màu, thêm phiên độc lập, kiểm nghiệm mask, đánh giá
+theo lô và thiết bị ngoài tập, xây dựng phương án từ chối có hiệu chuẩn
+riêng. Những hướng này chưa được thực nghiệm trong bài hiện tại. Điều
+kiện cầm tay và nguồn sáng thay đổi theo phiên là các yếu tố gây nhiễu
+bổ sung; cần dùng giá đỡ và ánh sáng khuếch tán trong lần thu thập sau.
+
+\clearpage
+\section{6. Kết luận và tính tái
+lập}\label{kux1ebft-luux1eadn-vuxe0-tuxednh-tuxe1i-lux1eadp}
+
+Báo cáo đã xây dựng chuỗi cài đặt và kiểm chứng từ lý thuyết SVM đến ứng
+dụng phân loại ảnh hạt. Các phép đối chiếu trên dữ liệu nhỏ xác nhận SMO
+hoạt động đúng trong phạm vi thí nghiệm. C.4 cho thấy ảnh hưởng của siêu
+tham số không đơn điệu; C.5 minh họa lợi thế của hạ tọa độ trên dữ liệu
+tuyến tính lớn với điều kiện kiểm soát. Trên dữ liệu gạo, hiệu năng theo
+phiên còn biến động, vì vậy kết quả chưa phù hợp cho triển khai xác thực
+giống tự động. Đóng góp thực nghiệm chính là quy trình tránh rò rỉ theo
+phiên và định lượng được sự suy giảm khi đổi nguồn ảnh.
+
+\subsection{6.1. Hướng dẫn tái
+lập}\label{hux1b0ux1edbng-dux1eabn-tuxe1i-lux1eadp}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Giữ hai ZIP ảnh ban đầu, giải nén vào hai thư mục máy trên Drive;
+  không ghi đè nguồn. Tạo \texttt{du\_lieu\_gao} và sao chép metadata.
+\item
+  Chạy notebook \texttt{Buoc0\_3} từ đầu theo thứ tự cell; kiểm tra 90
+  ảnh được chép, 89 ảnh được phân tích. Chạy \texttt{Buoc4\_D3} kiểm tra
+  8.522 mẫu, 31 đặc trưng hữu hạn.
+\item
+  Chạy Phần A và Phần C độc lập; D.4 sau D.3; D.5 sau D.4. Sử dụng CPU,
+  các seed theo notebook. Đọc bảng kết quả và log hội tụ trước khi dùng
+  số liệu.
+\item
+  Đối chiếu các CSV mới với bộ kết quả lưu kèm. Thời gian không yêu cầu
+  bằng nhau tuyệt đối. Lưu phiên bản Python và các thư viện từ phiên
+  Colab thực tế (ví dụ \texttt{pip\ freeze}).
+\end{enumerate}
+
+\subsection{6.2. Hồ sơ bàn giao}\label{hux1ed3-sux1a1-buxe0n-giao}
+
+Kho mã nguồn cần lưu notebook, module, metadata, danh sách đặc trưng,
+kết quả và hướng dẫn. Ảnh dung lượng lớn có thể nộp riêng với đường dẫn
+được cấp quyền. Nhóm cần đồng bộ nguồn XeLaTeX với bản Word, kiểm tra
+quyền truy cập dữ liệu, ghi phiên bản môi trường Colab và đối chiếu CSV
+thực tế trước khi nộp. Không coi thông báo kiểm tra cuối notebook là
+chứng minh mọi giá trị phân đoạn hoặc mô hình đều chính xác.
+
+\clearpage
+\section{A. Thẻ dữ liệu
+(Datasheet)}\label{a.thux1ebb-dux1eef-liux1ec7u-datasheet}
+
+Mục đích: phân loại ảnh hạt thuộc năm nhãn thu thập trong môn Học máy cơ
+bản. Chủ sở hữu: Nhóm 11, lớp CNTTVA1, K64. Nguồn: gạo mua tại cửa hàng
+bán gạo ở chợ; ảnh hạt do nhóm thu thập, lưu trong hai ZIP theo thiết
+bị. Không dùng ảnh hạt trên mạng.
+
+Thành phần: 90 ảnh thu, 89 ảnh phân tích, 8.522 vùng hạt được thuật toán
+đánh giá là hạt nguyên. Không gắn định danh vật lý xuyên ảnh. Nhãn lấy
+theo tên thương mại khi mua; năm ảnh bao bì được lưu ở Phụ lục D. Chưa
+có mã lô hoặc kiểm nghiệm giống độc lập.
+
+\begin{center}\small\itshape Bảng 15. Nguồn thu thập và thông tin đọc được trên bao bì.\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1833}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3933}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1900}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Nhãn}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Thông tin trên bao bì}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Nguồn mua}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Minh chứng}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Bắc Thơm & Bắc Thơm -- Gạo ngon Hải Hậu & Cửa hàng gạo ở chợ & Hình
+D.1a \\
+Đài Thơm 8 & Gạo đặc sản -- Gạo Đài Thơm; số 8 không rõ trong ảnh & Cửa
+hàng gạo ở chợ & Hình D.1b \\
+Gạo Nhật & Long Phát -- Gạo Nhật Japonica & Cửa hàng gạo ở chợ & Hình
+D.1c \\
+Khang Dân & Gạo Khang Dân & Cửa hàng gạo ở chợ & Hình D.1d \\
+Séng Cù & Gạo Séng Cù Mường Khương -- Đặc sản Lào Cai & Cửa hàng gạo ở
+chợ & Hình D.1e \\
+\end{longtable}
+
+Thu nhận: trong nhà, điện thoại cầm tay; P1 tối 27/11/2026 dùng đèn
+điện; P2 sáng và P3 chiều 28/11/2026 có một phần ánh sáng tự nhiên. M1:
+Redmi Note 12 Turbo; M2: Samsung Galaxy A26. Chưa có giá đỡ và ánh sáng
+khuếch tán được kiểm soát. Metadata ghi tên tệp, nguồn, kích thước, tỷ
+lệ và cờ phân tích.
+
+\textbf{Tiền xử lý:} đổi tên, chuyển PNG sang JPEG, đọc thước FFT, loại
+mask thước, Otsu, mở, watershed, lọc hạt gãy/cụm, trích 31 đặc trưng.
+Loại một ảnh trùng một phần. Ảnh nén/cắt, sai nhãn tiềm ẩn, tương quan
+nội ảnh và ít phiên là hạn chế.
+
+\textbf{Sử dụng và phân phối:} chỉ dùng học tập/nghiên cứu trong phạm vi
+được nhóm cho phép. Chưa xác định giấy phép công bố công khai; không mặc
+nhiên cấp phép tái sử dụng. Rà soát EXIF và vật thể ngoài hạt trước khi
+chia sẻ. Không dùng để chứng nhận giống gạo hoặc quyết định thương mại
+độc lập.
+
+\clearpage
+\section{B. Thẻ mô hình (Model
+Card)}\label{b.thux1ebb-muxf4-huxecnh-model-card}
+
+\textbf{Tên:} SVM Polynomial OvO phân loại 5 nhãn gạo, bản thực nghiệm
+D.4. Tác giả: nhóm đề tài 4. Thuật toán: SMO NumPy từ Phần A, 10 bộ nhị
+phân, StandardScaler train-only. Đầu vào: 31 đặc trưng có danh sách
+trắng, đầu ra: một nhãn trong 5 nhãn. Đây là họ mô hình và quy trình
+đánh giá, chưa có tệp mô hình cuối huấn luyện toàn dữ liệu hoặc bộ hiệu
+chuẩn trên gạo.
+
+\textbf{Dữ liệu:} 8.522 mẫu từ 89 ảnh, ba phiên, hai nguồn thiết bị.
+Huấn luyện và test tách phiên. Siêu tham số chọn theo validation trong
+vòng trong. F1-macro trung bình \(58{,}01\% \pm 20{,}75\%\) và Accuracy
+\(61{,}05\% \pm 17{,}86\%\). Gạo Nhật có F1 gộp 88{,}77\%; Đài Thơm 8 48{,}17\%.
+Kiểm tra đổi máy cho F1 40{,}98\% (M1 sang M2) và 46{,}25\% (M2 sang M1).
+
+\textbf{Mục đích dự kiến:} minh họa SVM trong bài tập lớn và sàng lọc sơ
+bộ trong môi trường thí nghiệm có ảnh chuẩn hóa. \textbf{Không phù hợp:}
+xác nhận giống, kiểm định nguồn gốc, kiểm tra gạo ngoài năm lớp hoặc dữ
+liệu ảnh không thước, ảnh đống hạt, hạt gãy chưa phân đoạn.
+
+\textbf{Hạn chế:} độ chính xác biến động theo phiên, ảnh nén/cắt khác
+nhau giữa thiết bị, dữ liệu giới hạn lô, không có kiểm định DNA, không
+có cơ chế nhận dạng ngoài phân phối hay từ chối được đánh giá. Không
+dùng xác suất Platt ở A.3 như bảo đảm độ tin cậy của D.4. Khi muốn triển
+khai, cần tập đánh giá độc lập, hiệu chuẩn thực tế và tiêu chí từ chối
+được chọn trên validation. Mọi quyết định ảnh hưởng quyền lợi người
+bán/người mua cần xác minh bằng phương pháp có thẩm quyền.
+
+\clearpage
+\section{C. Khai báo phạm vi sử dụng AI và phân
+công}\label{c.khai-buxe1o-phux1ea1m-vi-sux1eed-dux1ee5ng-ai-vuxe0-phuxe2n-cuxf4ng}
+
+Nhóm sử dụng Claude Pro (Anthropic) để hỗ trợ phân tích đề tài, hướng
+dẫn chụp ảnh, tổ chức dữ liệu và xây dựng mã tiền xử lý, phân đoạn D.2;
+ChatGPT Plus để hỗ trợ rà soát dữ liệu, viết mã A, C, D.3--D.5, chứng
+minh B, giải thích, tổng hợp kết quả và soạn báo cáo. Các notebook được
+chạy lại trên Google Colab để kiểm tra đầu ra. Nhóm chịu trách nhiệm
+kiểm tra, hiểu và giải thích nội dung, mã nguồn và số liệu khi bảo vệ.
+
+\subsection*{Phân công đã thống nhất cho giai đoạn rà soát, hoàn thiện và
+bảo
+vệ}\label{phuxe2n-cuxf4ng-ux111uxe3-thux1ed1ng-nhux1ea5t-cho-giai-ux111oux1ea1n-ruxe0-souxe1t-houxe0n-thiux1ec7n-vuxe0-bux1ea3o-vux1ec7}
+
+{\small\setlength{\parskip}{2pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1743}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1432}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.6825}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Họ và tên}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Mã sinh viên}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Nhiệm vụ}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Đinh Trường Sơn & 232631047 & A.1: Cài đặt SVM và thuật toán SMO với các
+hàm nhân Linear, Polynomial và RBF.\par
+A.4: Đối chiếu thuật toán tự cài đặt với LIBSVM.\par
+B.2: Chứng minh bài toán đối ngẫu và điều kiện KKT.\par
+C.1: Giải tay bài toán SVM lề cứng.\par
+D.3: Trích xuất đặc trưng hình thái, màu sắc và kết cấu.\par
+D.4: Huấn luyện mô hình, kiểm định chéo và lựa chọn siêu tham số.\par
+Tích hợp và kiểm tra mã nguồn huấn luyện. \\
+Nguyễn Đức Mạnh & 232631030 & A.2: Cài đặt thuật toán Dual Coordinate
+Descent và Kernel Ridge Regression.\par
+B.1: Chứng minh công thức khoảng cách và lề cực đại.\par
+B.4: Chứng minh định lý biểu diễn.\par
+B.6: Chứng minh cận sai số Leave-One-Out.\par
+C.5: So sánh thời gian huấn luyện giữa SMO và Coordinate Descent.\par
+D.1: Thu thập, tổ chức và chuẩn hóa bộ dữ liệu ảnh gạo.\par
+D.2: Cài đặt thuật toán tiền xử lý và phân đoạn hạt gạo.\par
+Hoàn thiện Datasheet.\par
+Quản lý GitHub và hướng dẫn tái lập thực nghiệm. \\
+Trần Hữu Nhật & 232631039 & A.3: Cài đặt SVM đa lớp theo OvO, OvR và
+hiệu chỉnh xác suất Platt Scaling.\par
+B.3: Chứng minh sự tương đương giữa Soft-margin SVM và Hinge Loss.\par
+B.5: Chứng minh tính đóng của hàm nhân và tính hợp lệ của RBF Kernel.\par
+C.2: Giải bài toán XOR và ánh xạ đặc trưng.\par
+C.3: Xây dựng phản ví dụ hàm nhân không xác định dương.\par
+C.4: Khảo sát ảnh hưởng của siêu tham số C và gamma.\par
+D.5: Đánh giá mô hình, phân tích sai số và độ ổn định giữa các thiết bị.\par
+Hoàn thiện Model Card. \\
+\end{longtable}}
+
+\textbf{Nhiệm vụ chung của cả ba thành viên}
+
+-Xây dựng chương trình demo phân loại gạo bằng Gradio.
+
+-Kiểm tra mã nguồn và xác minh kết quả thực nghiệm.
+
+-Hoàn thiện báo cáo Word, LaTeX và PDF.
+
+-Hoàn thiện nội dung khai báo sử dụng AI.
+
+-Xây dựng PowerPoint và chuẩn bị thuyết trình.
+
+-Ôn tập kiến thức và chuẩn bị vấn đáp cá nhân.
+
+\clearpage
+\section{D. Minh chứng bao bì
+gạo}\label{d.-minh-chux1ee9ng-bao-buxec-gux1ea1o}
+
+Nội dung trên bao bì là thông tin thương mại, không phải kết quả kiểm
+nghiệm giống hay chứng nhận xuất xứ độc lập.
+
+\begin{center}
+\begin{tabular}{ccc}
+\includegraphics[height=5.4cm,width=.29\textwidth,keepaspectratio]{figures/image11.jpg}&
+\includegraphics[height=5.4cm,width=.29\textwidth,keepaspectratio]{figures/image12.jpg}&
+\includegraphics[height=5.4cm,width=.29\textwidth,keepaspectratio]{figures/image13.jpg}\\
+a) Bắc Thơm & b) Đài Thơm 8 & c) Gạo Nhật (Japonica)\\[7pt]
+\includegraphics[height=5.4cm,width=.29\textwidth,keepaspectratio]{figures/image14.jpg}&
+\includegraphics[height=5.4cm,width=.29\textwidth,keepaspectratio]{figures/image15.jpg}&\\
+d) Khang Dân & e) Séng Cù &
+\end{tabular}
+\end{center}
+
+\begin{center}\small\itshape Hình D.1. Bao bì năm loại gạo sử dụng trong thực nghiệm.\end{center}
+
+\clearpage
+\section{Tài liệu tham khảo}\label{tuxe0i-liux1ec7u-tham-khux1ea3o}
+
+{[}1{]} Phạm Văn Khánh (2026). \emph{Danh mục 20 bài tập lớn: Học máy cơ
+bản, mô hình ngôn ngữ lớn, học tăng cường và tích hợp}. Đề tài 4, tr.
+10--11; quy định tr. 2. Tài liệu môn học.
+
+{[}2{]} Cortes, C. \& Vapnik, V. (1995). Support-vector networks.
+\emph{Machine Learning}, 20, 273--297.
+
+{[}3{]} Platt, J. (1998). \emph{Sequential Minimal Optimization: A Fast
+Algorithm for Training Support Vector Machines}. Microsoft Research,
+MSR-TR-98-14.
+
+{[}4{]} Platt, J. (1999). Probabilistic outputs for support vector
+machines and comparisons to regularized likelihood methods. In
+\emph{Advances in Large Margin Classifiers}. MIT Press.
+
+{[}5{]} Schölkopf, B., Herbrich, R. \& Smola, A. J. (2001). A
+generalized representer theorem. COLT.
+
+{[}6{]} Schölkopf, B. \& Smola, A. J. (2002). \emph{Learning with
+Kernels}. MIT Press.
+
+{[}7{]} Otsu, N. (1979). A threshold selection method from gray-level
+histograms. \emph{IEEE Transactions on Systems, Man, and Cybernetics},
+9(1), 62--66.
+
+{[}8{]} Haralick, R. M., Shanmugam, K. \& Dinstein, I. (1973). Textural
+features for image classification. \emph{IEEE Transactions on Systems,
+Man, and Cybernetics}, SMC-3(6), 610--621.
+
+{[}9{]} Gebru, T. et al. (2021). Datasheets for datasets.
+\emph{Communications of the ACM}, 64(12), 86--92.
+
+{[}10{]} Mitchell, M. et al. (2019). Model cards for model reporting.
+\emph{Proceedings of FAT*}, 220--229.
+
+{[}11{]} Bishop, C. M. (2006). \emph{Pattern Recognition and Machine
+Learning}. Springer.
+
+{[}12{]} Boyd, S. \& Vandenberghe, L. (2004). \emph{Convex
+Optimization}. Cambridge University Press.
+
+\end{document}
