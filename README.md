@@ -24,7 +24,8 @@ Kết quả không chứng minh mô hình có thể xác thực giống gạo th
 | `data/` | Metadata, danh sách đặc trưng, CSV đặc trưng, đối chiếu D.2 |
 | `results/` | CSV và biểu đồ thực nghiệm lưu sẵn |
 | `docs/` | Datasheet, Model Card, khai báo AI, ảnh bao bì |
-| `scripts/` | Kiểm tra kết quả và ghi phiên bản môi trường |
+| `scripts/` | Kiểm tra kết quả, chạy tái lập và ghi môi trường |
+| `Report/` | [PDF chính thức](Report/main.pdf), XeLaTeX và hình ảnh |
 
 ## Tái lập bằng Google Colab (CPU)
 1. Tải notebook cần chạy từ `notebooks/`, mở bằng Colab.
@@ -34,7 +35,11 @@ Kết quả không chứng minh mô hình có thể xác thực giống gạo th
 5. Chạy `Buoc5_D4_huan_luyen.ipynb` rồi `Buoc6_D5_danh_gia.ipynb`. D.4 lưu vào `ket_qua/D4/`, D.5 vào `ket_qua/D5/`; C lưu vào `ket_qua/Phan_C/` trên Drive.
 6. So sánh với CSV trong `results/`. Giữ seed theo notebook; thời gian đo có thể khác giữa môi trường.
 
-Các notebook A, C, D.4, D.5 đã chứa mã thuật toán cần dùng. Khi sửa module, phải đồng bộ các bản nhúng trong notebook. `requirements.txt` liệt kê phụ thuộc, chưa khóa phiên bản phiên Colab thực tế. Lưu môi trường Colab bằng `!pip freeze > /content/drive/MyDrive/du_lieu_gao/requirements_colab.txt`.
+Các notebook A, C, D.4, D.5 đã chứa mã thuật toán cần dùng. Khi sửa module, phải đồng bộ các bản nhúng trong notebook. `requirements.txt` liệt kê các thư viện cần thiết.
+`requirements_colab.txt` ghi nhận phiên bản thư viện
+trên Google Colab tại thời điểm kiểm tra cuối cùng.
+`requirements_audit.txt` ghi nhận phiên bản thư viện
+trong môi trường kiểm thử tái lập cục bộ.
 
 ## Kiểm tra hồ sơ lưu sẵn (không huấn luyện lại)
 ```bash
@@ -42,30 +47,19 @@ python -m pip install -r requirements.txt
 python scripts/verify_results.py
 python scripts/ghi_moi_truong.py
 ```
-Kết quả lưu sẵn là bản tham chiếu từ các lần thực nghiệm trước; chưa thay bằng CSV từ Drive của nhóm. Kiểm tra này không thay thế kiểm chứng thuật toán, mask hay hội tụ khi chạy lại.
+Kết quả lưu sẵn là bản tham chiếu từ các lần thực nghiệm trước; đã kiểm tra tái lập cục bộ A/C/D4/D5, chưa thay bằng CSV từ Drive của nhóm. Kiểm tra này không thay thế kiểm chứng thuật toán, mask hay hội tụ khi chạy lại.
 
 ## Tài liệu và trách nhiệm
 - [Datasheet](docs/Datasheet.md)
 - [Model Card](docs/Model_Card.md)
 - [Khai báo AI và phân công](docs/AI_Disclosure.md)
 
-## Bộ dữ liệu ảnh gốc
+Báo cáo Word đã chốt, PDF XeLaTeX 39 trang ở [Report/main.pdf](Report/main.pdf). Dữ liệu ảnh gốc nộp riêng hoặc chia sẻ Drive theo quyền được nhóm xác nhận; không có giấy phép công bố công khai. Kho để Private trong giai đoạn hoàn thiện.
 
-Bộ dữ liệu được lưu trữ trên Google Drive:
+## Dữ liệu và chạy tái lập cục bộ
+- [Dữ liệu ảnh nguồn trên Drive](https://drive.google.com/drive/folders/1WeOMEA50YjbC5U664Cpjxi6EaPbN8glY?usp=sharing) (cần quyền truy cập).
+- Chạy lại A, C, D.4, D.5 từ CSV trong kho (CPU): `python scripts/reproduce.py --out ../replay_csv`.
+- Chạy từ ảnh gốc: `python scripts/reproduce.py --out ../replay_images --raw-dir /duong/dan/thu_muc_chua_hai_zip` (đổi đường dẫn thực tế). Script chuyển đường dẫn Colab sang thư mục tạm/đích, không đổi thuật toán, không ghi đè CSV tham chiếu. Xem `scripts/README.md`.
+- Phiên bản kiểm thử cục bộ: `requirements_audit.txt` (không phải phiên bản Colab thực tế).
 
-[Download Dataset_Gao_Nhom11](https://drive.google.com/drive/folders/1WeOMEA50YjbC5U664Cpjxi6EaPbN8glY?usp=sharing)
-
-Thông tin bộ dữ liệu:
-- 90 ảnh thu thập từ 5 giống gạo.
-- 45 ảnh từ Redmi Note 12 Turbo (M1).
-- 45 ảnh từ Samsung Galaxy A26 (M2).
-- 3 phiên chụp: sáng, chiều và tối.
-- 5 ảnh bao bì minh chứng nhãn thương mại.
-- 89 ảnh được giữ lại sau bước kiểm tra trùng lặp.
-- 8.522 mẫu hạt sau phân đoạn, mỗi mẫu gồm 31 đặc trưng.
-
-Dữ liệu phục vụ mục đích học tập và nghiên cứu.
-Người sử dụng cần được nhóm cấp quyền truy cập.
-
-Sau khi tải dữ liệu, thực hiện theo hướng dẫn tái lập
-và cấu hình đường dẫn trong các notebook.
+Đối chiếu đầu ra mới: `python scripts/compare_replay.py --out ../replay_csv` (bỏ qua thời gian đo).
