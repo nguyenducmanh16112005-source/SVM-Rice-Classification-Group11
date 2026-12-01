@@ -9,4 +9,4 @@ Hai ZIP ảnh nguồn không đưa lên GitHub do dung lượng và quyền phâ
 - `Ảnh gạo máy mạnh-20261128T082946Z-1-001.zip`
 - `Ảnh gạo máy bố-20261128T083012Z-1-001.zip`
 
-**Đường dẫn Drive: chưa được nhóm cung cấp.** Chủ kho cần thêm liên kết thư mục chứa hai ZIP và cấp quyền cho giảng viên/người được phép. Giữ nguyên cấu trúc sau giải nén; không nén ảnh lại. Chi tiết tái lập xem README ở thư mục gốc.
+**[Thư mục dữ liệu ảnh gốc](https://drive.google.com/drive/folders/1WeOMEA50YjbC5U664Cpjxi6EaPbN8glY?usp=sharing)**. Quyền truy cập do nhóm cấp. Thư mục nguồn giữ tên `Ảnh gạo máy mạnh` (M1) và `Ảnh gạo máy bố` (M2). Có thể sử dụng hai ZIP gốc trong gói dữ liệu nộp riêng, giải nén để giữ cấu trúc. Nếu dùng lối tắt trên Drive, cần quyền với cả thư mục gốc. Không nén lại ảnh. Chưa xác minh quyền truy cập từ tài khoản giảng viên.
