@@ -63,3 +63,19 @@ Báo cáo Word đã chốt, PDF XeLaTeX 39 trang ở [Report/main.pdf](Report/ma
 - Phiên bản kiểm thử cục bộ: `requirements_audit.txt` (không phải phiên bản Colab thực tế).
 
 Đối chiếu đầu ra mới: `python scripts/compare_replay.py --out ../replay_csv` (bỏ qua thời gian đo).
+
+
+## Kết quả đối chiếu Google Colab
+
+Đối chiếu ngày 01/12/2026:
+- 8.522 mẫu và 31 đặc trưng khớp trong dung sai số học.
+- Siêu tham số được chọn ở D.4 trùng khớp.
+- 42.587/42.610 dự đoán ngoài mẫu trùng khớp (99,946%).
+- SVM Polynomial trên Colab đạt Accuracy 61,06%
+  và F1-macro 58,02%.
+- Một số chỉ số D.5 có sai khác nhỏ.
+- Thời gian huấn luyện C.5 thay đổi theo môi trường.
+
+Giữ nguyên CSV tham chiếu đã sử dụng trong báo cáo.
+Kết quả đối chiếu không làm thay đổi kết luận chính
+của thực nghiệm.
