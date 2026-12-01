@@ -1,0 +1,14 @@
+# Phiên bản kiểm thử cục bộ, Python 3.13.5; không phải freeze Colab.
+numpy==2.3.5
+pandas==2.2.3
+scipy==1.17.0
+scikit-learn==1.8.0
+scikit-image==0.26.0
+Pillow==12.3.0
+matplotlib==3.10.8
+numba==0.65.1
+threadpoolctl==3.6.0
+ipython==9.14.0
+nbformat==5.10.4
+gradio==6.5.1
+opencv-python==4.13.0.92
